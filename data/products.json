@@ -1,0 +1,62 @@
+[
+  {
+    "_id": "hv-bushing",
+    "id": "hv-bushing",
+    "name": "High-Voltage Transformer Bushing",
+    "tagline": "Insulation & Terminal connection",
+    "description": "Designed for high-voltage oil-filled transformers. Features robust porcelain housing, excellent dielectric properties, and high thermal resistance under full load.",
+    "image": "/file.svg",
+    "pdf1": "Technical Datasheet",
+    "pdf1Name": "Technical Datasheet",
+    "pdf2": "Dimensions Drawing",
+    "pdf2Name": "Dimensions Drawing",
+    "iconType": "bushing",
+    "isSystem": true,
+    "isActive": true
+  },
+  {
+    "_id": "vacuum-contactor",
+    "id": "vacuum-contactor",
+    "name": "Medium Voltage Vacuum Contactor",
+    "tagline": "MV motor starting & switching",
+    "description": "Engineered for heavy industrial motor starting and transformer switching applications. Utilizes high-integrity vacuum interrupters for maximum life and low maintenance.",
+    "image": "/file.svg",
+    "pdf1": "Technical Datasheet",
+    "pdf1Name": "Technical Datasheet",
+    "pdf2": "Installation Manual",
+    "pdf2Name": "Installation Manual",
+    "iconType": "contactor",
+    "isSystem": true,
+    "isActive": true
+  },
+  {
+    "_id": "current-transformer",
+    "id": "current-transformer",
+    "name": "Precision Instrument Current Transformer",
+    "tagline": "Measurement & Protective relaying",
+    "description": "High-accuracy current transformer designed for metering and protective relaying in distribution systems. Rated for absolute accuracy and thermal stability.",
+    "image": "/file.svg",
+    "pdf1": "Calibration Specs",
+    "pdf1Name": "Calibration Specs",
+    "pdf2": "Dimensions Drawing",
+    "pdf2Name": "Dimensions Drawing",
+    "iconType": "ring",
+    "isSystem": true,
+    "isActive": true
+  },
+  {
+    "_id": "mccb-breaker",
+    "id": "mccb-breaker",
+    "name": "Industrial Molded Case Circuit Breaker",
+    "tagline": "Heavy Duty overcurrent protection",
+    "description": "Molded Case Circuit Breaker (MCCB) for electrical main panels and equipment. Provides reliable overcurrent and short-circuit protection with adjustable trip modules.",
+    "image": "/file.svg",
+    "pdf1": "Technical Datasheet",
+    "pdf1Name": "Technical Datasheet",
+    "pdf2": "Operation Manual",
+    "pdf2Name": "Operation Manual",
+    "iconType": "breaker",
+    "isSystem": true,
+    "isActive": true
+  }
+]

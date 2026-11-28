@@ -1,0 +1,796 @@
+import { useState, useEffect, useRef } from "react";
+import Head from "next/head";
+import { useRouter } from "next/router";
+import { CheckCircle, Upload, X, Plus, LogOut, Search, Inbox, Package, LayoutDashboard, FileText, ExternalLink } from "lucide-react";
+import Link from "next/link";
+import ProductCard from "@/components/ProductCard";
+import fallbackProducts from "@/data/products.json";
+import { getDocumentViewerUrl } from "@/lib/productsClient";
+
+const generateLocalProductId = () => `custom-${Date.now()}`;
+
+export default function AddProduct() {
+  const router = useRouter();
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [products, setProducts] = useState([]);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  
+  const [formData, setFormData] = useState({
+    name: "",
+    description: "",
+    imageName: "",
+    pdf1Name: "",
+    pdf2Name: "",
+  });
+  
+  const [files, setFiles] = useState({
+    image: null,
+    pdf1: null,
+    pdf2: null,
+  });
+  const [imagePreview, setImagePreview] = useState("");
+  const [pdfUrls, setPdfUrls] = useState({ pdf1: "", pdf2: "" });
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitSuccess, setSubmitSuccess] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(null);
+  const [editingProduct, setEditingProduct] = useState(null);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const filteredProducts = products.filter((product) => {
+    const query = searchQuery.toLowerCase();
+    return (
+      product.name.toLowerCase().includes(query) ||
+      (product.tagline && product.tagline.toLowerCase().includes(query)) ||
+      product.description.toLowerCase().includes(query)
+    );
+  });
+
+  const fetchProducts = async () => {
+    try {
+      const res = await fetch("/api/products");
+      const json = await res.json();
+      if (json.success && Array.isArray(json.data) && json.data.length > 0) {
+        setProducts(json.data);
+        localStorage.setItem("uv_custom_products", JSON.stringify(json.data));
+        return;
+      }
+    } catch (err) {
+      console.warn("Could not load from /api/products, using fallback cache:", err);
+    }
+
+    try {
+      const stored = localStorage.getItem("uv_custom_products");
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setProducts(parsed);
+          return;
+        }
+      }
+    } catch {
+      // ignore parse errors
+    }
+
+    setProducts(fallbackProducts);
+    localStorage.setItem("uv_custom_products", JSON.stringify(fallbackProducts));
+  };
+
+  // Authentication check & initial load
+  useEffect(() => {
+    let ignore = false;
+    const auth = sessionStorage.getItem("admin_auth");
+    if (auth !== "true") {
+      router.push("/admin");
+      return;
+    }
+
+    queueMicrotask(() => {
+      if (!ignore) {
+        setIsAuthenticated(true);
+      }
+    });
+
+    const loadInitial = async () => {
+      try {
+        const res = await fetch("/api/products");
+        const json = await res.json();
+        if (!ignore && json.success && Array.isArray(json.data) && json.data.length > 0) {
+          setProducts(json.data);
+          localStorage.setItem("uv_custom_products", JSON.stringify(json.data));
+          return;
+        }
+      } catch (err) {
+        console.warn("Could not load from /api/products, using fallback cache:", err);
+      }
+
+      if (!ignore) {
+        try {
+          const stored = localStorage.getItem("uv_custom_products");
+          if (stored) {
+            const parsed = JSON.parse(stored);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              setProducts(parsed);
+              return;
+            }
+          }
+        } catch {
+          // ignore parse errors
+        }
+
+        setProducts(fallbackProducts);
+        localStorage.setItem("uv_custom_products", JSON.stringify(fallbackProducts));
+      }
+    };
+
+    loadInitial();
+
+    return () => {
+      ignore = true;
+    };
+  }, [router]);
+
+
+
+  const MAX_FILE_SIZE = 10 * 1024 * 1024;
+
+  const formatFileSize = (bytes) => {
+    if (!bytes) return "";
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  };
+
+  const getExistingPdfUrl = (product, key) => {
+    const val = product?.[`${key}Url`] || product?.[key] || "";
+    if (typeof val !== "string" || (!val.startsWith("http") && !val.startsWith("data:"))) {
+      return "";
+    }
+    return getDocumentViewerUrl(val, product?.[`${key}Name`] || "");
+  };
+
+  const blobUrlsRef = useRef({ image: "", pdf1: "", pdf2: "" });
+
+  const updateImagePreview = (nextPreview) => {
+    if (blobUrlsRef.current.image) {
+      URL.revokeObjectURL(blobUrlsRef.current.image);
+    }
+    blobUrlsRef.current.image = nextPreview.startsWith("blob:") ? nextPreview : "";
+    setImagePreview(nextPreview);
+  };
+
+  const updatePdfUrl = (key, nextUrl) => {
+    if (blobUrlsRef.current[key]) {
+      URL.revokeObjectURL(blobUrlsRef.current[key]);
+    }
+    blobUrlsRef.current[key] = nextUrl.startsWith("blob:") ? nextUrl : "";
+    setPdfUrls((prev) => ({ ...prev, [key]: nextUrl }));
+  };
+
+  const resetAllPreviews = () => {
+    updateImagePreview("");
+    updatePdfUrl("pdf1", "");
+    updatePdfUrl("pdf2", "");
+  };
+
+  useEffect(() => {
+    const urls = blobUrlsRef.current;
+    return () => {
+      Object.values(urls).forEach((url) => {
+        if (url) URL.revokeObjectURL(url);
+      });
+    };
+  }, []);
+
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setFiles((prev) => ({ ...prev, image: file }));
+      setFormData((prev) => ({ ...prev, imageName: file.name }));
+      if (file.type.startsWith("image/")) {
+        updateImagePreview(URL.createObjectURL(file));
+      } else {
+        updateImagePreview("");
+      }
+    }
+  };
+
+  const handlePdfChange = (key, e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setFiles((prev) => ({ ...prev, [key]: file }));
+      setFormData((prev) => ({ ...prev, [`${key}Name`]: file.name }));
+      updatePdfUrl(key, URL.createObjectURL(file));
+    }
+  };
+
+  const handleClearPdf = (key, inputId) => {
+    const inputEl = document.getElementById(inputId);
+    if (inputEl) inputEl.value = "";
+    setFiles((prev) => ({ ...prev, [key]: null }));
+
+    if (editingProduct) {
+      const fallbackLabel = key === "pdf1" ? "Existing Datasheet" : "Existing Specification";
+      const existingName =
+        editingProduct[`${key}Name`] ||
+        (editingProduct[key] && !editingProduct[key].startsWith("http") ? editingProduct[key] : fallbackLabel);
+      setFormData((prev) => ({ ...prev, [`${key}Name`]: existingName }));
+      updatePdfUrl(key, getExistingPdfUrl(editingProduct, key));
+    } else {
+      setFormData((prev) => ({ ...prev, [`${key}Name`]: "" }));
+      updatePdfUrl(key, "");
+    }
+  };
+
+  const readAsDataURL = (file) => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = (error) => reject(error);
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const handleEditClick = (product) => {
+    setEditingProduct(product);
+    setFormData({
+      name: product.name,
+      description: product.description,
+      imageName: product.imageUrl || product.image ? "Existing Asset (Will preserve if not replaced)" : "",
+      pdf1Name: product.pdf1Name || (product.pdf1 && !product.pdf1.startsWith("http") ? product.pdf1 : "Existing Datasheet"),
+      pdf2Name: product.pdf2Name || (product.pdf2 && !product.pdf2.startsWith("http") ? product.pdf2 : "Existing Specification"),
+    });
+    setFiles({
+      image: null,
+      pdf1: null,
+      pdf2: null,
+    });
+    updateImagePreview(product.imageUrl || product.imageBase64 || product.image || "");
+    updatePdfUrl("pdf1", getExistingPdfUrl(product, "pdf1"));
+    updatePdfUrl("pdf2", getExistingPdfUrl(product, "pdf2"));
+    setIsModalOpen(true);
+  };
+
+  const handleAddClick = () => {
+    setEditingProduct(null);
+    setFormData({
+      name: "",
+      description: "",
+      imageName: "",
+      pdf1Name: "",
+      pdf2Name: "",
+    });
+    setFiles({
+      image: null,
+      pdf1: null,
+      pdf2: null,
+    });
+    resetAllPreviews();
+    setIsModalOpen(true);
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+
+    try {
+      let isApiSuccessful = false;
+
+      // 1. Attempt upload to backend API (FormData with Multer & Cloudinary)
+      try {
+        const payload = new FormData();
+        payload.append("name", formData.name);
+        payload.append("description", formData.description);
+        if (formData.tagline) payload.append("tagline", formData.tagline);
+
+        if (files.image) payload.append("image", files.image);
+        if (files.pdf1) payload.append("pdf1", files.pdf1);
+        if (files.pdf2) payload.append("pdf2", files.pdf2);
+
+        const targetId = editingProduct ? editingProduct._id || editingProduct.id : null;
+        const url = targetId && !targetId.startsWith("custom-") && !targetId.startsWith("hv-") && !targetId.startsWith("vacuum-") && !targetId.startsWith("current-") && !targetId.startsWith("mccb-")
+          ? `/api/products/${targetId}`
+          : "/api/products";
+        const method = targetId && url.includes("/api/products/") ? "PUT" : "POST";
+
+        const res = await fetch(url, {
+          method,
+          body: payload,
+        });
+
+        const json = await res.json();
+        if (json.success) {
+          isApiSuccessful = true;
+          await fetchProducts();
+        }
+      } catch (apiErr) {
+        console.warn("Backend API not reachable or credentials missing, falling back to local storage:", apiErr);
+      }
+
+      // 2. Fallback logic: Save locally into localStorage if backend is offline or returns error
+      if (!isApiSuccessful) {
+        let imageUrl = editingProduct ? editingProduct.imageUrl || editingProduct.image : "";
+        let pdf1Url = editingProduct ? editingProduct.pdf1Url || editingProduct.pdf1 : "";
+        let pdf2Url = editingProduct ? editingProduct.pdf2Url || editingProduct.pdf2 : "";
+        let pdf1Name = editingProduct
+          ? editingProduct.pdf1Name || (typeof editingProduct.pdf1 === "string" && !editingProduct.pdf1.startsWith("http") ? editingProduct.pdf1 : "Datasheet")
+          : "Datasheet";
+        let pdf2Name = editingProduct
+          ? editingProduct.pdf2Name || (typeof editingProduct.pdf2 === "string" && !editingProduct.pdf2.startsWith("http") ? editingProduct.pdf2 : "Specification")
+          : "Specification";
+
+        if (files.image) {
+          imageUrl = await readAsDataURL(files.image);
+        }
+        if (files.pdf1) {
+          pdf1Url = await readAsDataURL(files.pdf1);
+          pdf1Name = formData.pdf1Name || "Technical Datasheet";
+        }
+        if (files.pdf2) {
+          pdf2Url = await readAsDataURL(files.pdf2);
+          pdf2Name = formData.pdf2Name || "Specification Drawing";
+        }
+
+        const stored = localStorage.getItem("uv_custom_products");
+        let customProducts = stored ? JSON.parse(stored) : fallbackProducts;
+
+        if (editingProduct) {
+          const editId = editingProduct._id || editingProduct.id;
+          customProducts = customProducts.map((p) => {
+            if ((p._id || p.id) === editId) {
+              return {
+                ...p,
+                name: formData.name,
+                description: formData.description,
+                image: imageUrl || p.image,
+                imageUrl: imageUrl || p.imageUrl,
+                pdf1Name,
+                pdf2Name,
+                pdf1: pdf1Url || p.pdf1,
+                pdf2: pdf2Url || p.pdf2,
+              };
+            }
+            return p;
+          });
+        } else {
+          const localId = generateLocalProductId();
+          const newProduct = {
+            _id: localId,
+            id: localId,
+            name: formData.name,
+            description: formData.description,
+            image: imageUrl || "/file.svg",
+            imageUrl: imageUrl || "/file.svg",
+            pdf1Name,
+            pdf2Name,
+            pdf1: pdf1Url || "Technical Datasheet",
+            pdf2: pdf2Url || "Specification Drawing",
+            iconType: "custom",
+            isSystem: false,
+          };
+          customProducts = [newProduct, ...customProducts];
+        }
+
+        localStorage.setItem("uv_custom_products", JSON.stringify(customProducts));
+        setProducts(customProducts);
+      }
+
+      setSubmitSuccess(true);
+      setFormData({
+        name: "",
+        description: "",
+        imageName: "",
+        pdf1Name: "",
+        pdf2Name: "",
+      });
+      setFiles({
+        image: null,
+        pdf1: null,
+        pdf2: null,
+      });
+      resetAllPreviews();
+      setEditingProduct(null);
+
+      setTimeout(() => {
+        setSubmitSuccess(false);
+        setIsModalOpen(false);
+      }, 1500);
+    } catch (err) {
+      alert("An error occurred during submission: " + err.message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleDelete = async (productId) => {
+    if (!window.confirm("Are you sure you want to delete this product?")) {
+      return;
+    }
+
+    setIsDeleting(productId);
+    try {
+      // 1. Try deleting via API if not demo
+      try {
+        await fetch(`/api/products/${productId}`, {
+          method: "DELETE",
+        });
+      } catch (err) {
+        console.warn("Backend API delete skipped, continuing local cleanup:", err);
+      }
+
+      // 2. Always clean from state and local storage fallback
+      const stored = localStorage.getItem("uv_custom_products");
+      if (stored) {
+        const customProducts = JSON.parse(stored);
+        const updatedProducts = customProducts.filter(
+          (p) => p.id !== productId && p._id !== productId
+        );
+        localStorage.setItem("uv_custom_products", JSON.stringify(updatedProducts));
+        setProducts(updatedProducts);
+      } else {
+        setProducts((prev) => prev.filter((p) => (p._id || p.id) !== productId));
+      }
+    } catch (err) {
+      alert("An error occurred: " + err.message);
+    } finally {
+      setIsDeleting(null);
+    }
+  };
+
+  const handleToggleActive = async (product) => {
+    const prodId = product._id || product.id;
+    const newStatus = product.isActive === false ? true : false;
+
+    // Optimistically update list
+    const updatedList = products.map((p) => {
+      if ((p._id || p.id) === prodId) {
+        return { ...p, isActive: newStatus };
+      }
+      return p;
+    });
+    setProducts(updatedList);
+    localStorage.setItem("uv_custom_products", JSON.stringify(updatedList));
+
+    // Update via backend API if not demo
+    if (
+      prodId &&
+      !prodId.startsWith("custom-") &&
+      !prodId.startsWith("hv-") &&
+      !prodId.startsWith("vacuum-") &&
+      !prodId.startsWith("current-") &&
+      !prodId.startsWith("mccb-")
+    ) {
+      try {
+        await fetch(`/api/products/${prodId}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ isActive: newStatus }),
+        });
+      } catch (err) {
+        console.warn("API status update failed, kept in local storage:", err);
+      }
+    }
+  };
+
+  const handleLogout = () => {
+    sessionStorage.removeItem("admin_auth");
+    router.push("/admin");
+  };
+
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center bg-white">
+        <div className="w-10 h-10 rounded-full border-4 border-blue-600 border-t-transparent animate-spin" />
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <Head>
+        <title>Admin Catalog Manager | UV Enterprise</title>
+        <meta name="description" content="Manage product inventory and documentation." />
+      </Head>
+
+      <div className="relative flex flex-col items-center bg-white min-h-[90vh]">
+        {/* Header Section */}
+        <section className="w-full max-w-7xl mx-auto px-6 pt-16 pb-8 border-b border-slate-200">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+            <div>
+              <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+                Catalog <span className="text-gradient">Manager</span>
+              </h1>
+              <p className="text-slate-500 text-sm mt-1">Manage active public directory product listings and attachments</p>
+            </div>
+            
+            <div className="flex items-center gap-3">
+              <button
+                onClick={handleAddClick}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-sm transition-all cursor-pointer text-sm"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Add Product</span>
+              </button>
+              
+              <button
+                onClick={handleLogout}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 font-bold transition-all cursor-pointer text-sm"
+              >
+                <LogOut className="w-4 h-4" />
+                <span>Logout</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Admin Sub-navigation Tabs */}
+          <div className="flex items-center gap-2 mt-8 pt-4 border-t border-slate-100 overflow-x-auto">
+            <Link
+              href="/admin"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+            >
+              <LayoutDashboard className="w-4 h-4" />
+              <span>Overview</span>
+            </Link>
+
+            <Link
+              href="/add-product"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-blue-600 text-white shadow-sm"
+            >
+              <Package className="w-4 h-4" />
+              <span>Catalog Products</span>
+            </Link>
+
+            <Link
+              href="/inquiries"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+            >
+              <Inbox className="w-4 h-4" />
+              <span>Inquiries & Emails</span>
+            </Link>
+          </div>
+        </section>
+
+        {/* Dashboard Grid / Cards */}
+        <section className="w-full max-w-7xl mx-auto px-6 py-12 flex-1 animate-fade-in">
+          {/* Search bar for admin dashboard */}
+          <div className="max-w-md mb-8 relative">
+            <span className="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none text-slate-400">
+              <Search className="w-4 h-4" />
+            </span>
+            <input
+              type="text"
+              placeholder="Search catalog directory..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-10 pr-4 py-2.5 bg-slate-50/50 hover:bg-slate-50 border border-slate-200 hover:border-slate-300 focus:border-blue-600 focus:ring-1 focus:ring-blue-600 rounded-xl text-slate-800 text-xs shadow-sm transition-all focus:outline-none"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery("")}
+                className="absolute inset-y-0 right-0 flex items-center pr-3 text-[10px] font-semibold text-slate-400 hover:text-slate-600 cursor-pointer"
+              >
+                Clear
+              </button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {filteredProducts.map((product, i) => (
+              <ProductCard
+                key={product.id || product._id}
+                product={product}
+                index={i}
+                isAdmin={true}
+                onEdit={handleEditClick}
+                onDelete={handleDelete}
+                onToggleActive={handleToggleActive}
+                isDeleting={isDeleting === (product.id || product._id)}
+              />
+            ))}
+            {products.length === 0 && (
+              <div className="col-span-full py-16 text-center text-slate-400 italic bg-slate-50 border border-dashed border-slate-200 rounded-2xl">
+                No products available in catalogue.
+              </div>
+            )}
+            {products.length > 0 && filteredProducts.length === 0 && (
+              <div className="col-span-full py-16 text-center text-slate-400 italic bg-slate-50 border border-dashed border-slate-200 rounded-2xl">
+                No products found matching &quot;{searchQuery}&quot;.
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Modal Overlay Form */}
+        {isModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+            <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl flex flex-col p-6 md:p-8">
+              {/* Modal Header */}
+              <div className="flex items-center justify-between border-b border-slate-200 pb-4 mb-6">
+                <h3 className="text-xl font-bold text-slate-900">
+                  {editingProduct ? "Edit Product" : "Add New Product"}
+                </h3>
+                <button
+                  onClick={() => setIsModalOpen(false)}
+                  className="p-1.5 text-slate-500 hover:text-slate-950 transition-colors cursor-pointer rounded-lg hover:bg-slate-50"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Success Alert inside Modal */}
+              {submitSuccess && (
+                <div className="flex items-center gap-3 bg-green-50 border border-green-200 text-green-700 px-4 py-3.5 rounded-xl text-sm mb-6">
+                  <CheckCircle className="w-5 h-5 shrink-0" />
+                  <span>Product successfully saved and published!</span>
+                </div>
+              )}
+
+              {/* Modal Form */}
+              <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+                {/* Product Name */}
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="name" className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                    Product Name
+                  </label>
+                  <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    required
+                    value={formData.name}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
+                    placeholder="e.g. Copper Terminal Bushing"
+                    className="form-input"
+                  />
+                </div>
+
+                {/* Image Upload */}
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="imageFile" className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
+                    <Upload className="w-3.5 h-3.5 text-blue-600" />
+                    <span>Product Image</span>
+                  </label>
+                  <input
+                    type="file"
+                    id="imageFile"
+                    accept="image/*"
+                    required={!editingProduct}
+                    onChange={handleImageChange}
+                    className="form-input py-2 file:mr-4 file:py-1 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                  />
+                  {formData.imageName && (
+                    <span className="text-xs text-slate-500 truncate max-w-xs block mt-1">File: {formData.imageName}</span>
+                  )}
+                  {imagePreview && (
+                    <div className="mt-2 w-full h-40 bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-center overflow-hidden">
+                      <img
+                        src={imagePreview}
+                        alt={formData.imageName || "Selected product preview"}
+                        className="max-h-full max-w-full object-contain rounded-lg"
+                      />
+                    </div>
+                  )}
+                </div>
+
+                {/* PDF 1 & PDF 2 Upload */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  {[
+                    { key: "pdf1", inputId: "pdf1File", label: "Technical Datasheet (PDF)" },
+                    { key: "pdf2", inputId: "pdf2File", label: "Operations / Drawings (PDF)" },
+                  ].map(({ key, inputId, label }) => {
+                    const selectedFile = files[key];
+                    const fileName = formData[`${key}Name`];
+                    const fileUrl = pdfUrls[key];
+                    const isOversize = selectedFile && selectedFile.size > MAX_FILE_SIZE;
+
+                    return (
+                      <div key={key} className="flex flex-col gap-1.5">
+                        <label htmlFor={inputId} className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
+                          <Upload className="w-3.5 h-3.5 text-blue-600" />
+                          <span>{label}</span>
+                        </label>
+                        <input
+                          type="file"
+                          id={inputId}
+                          accept=".pdf,application/pdf"
+                          required={!editingProduct}
+                          onChange={(e) => handlePdfChange(key, e)}
+                          className="form-input py-2 file:mr-4 file:py-1 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                        />
+                        {fileName && (
+                          <div className={`mt-1 flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs ${
+                            isOversize
+                              ? "bg-red-50 border-red-200 text-red-700"
+                              : "bg-slate-50 border-slate-200 text-slate-700"
+                          }`}>
+                            <div className="flex items-center gap-2 min-w-0">
+                              <FileText className={`w-4 h-4 shrink-0 ${isOversize ? "text-red-600" : "text-blue-600"}`} />
+                              <div className="min-w-0">
+                                <p className="font-semibold truncate">{fileName}</p>
+                                {selectedFile && (
+                                  <p className={`text-[11px] ${isOversize ? "text-red-600 font-semibold" : "text-slate-500"}`}>
+                                    {formatFileSize(selectedFile.size)}
+                                    {isOversize ? " — exceeds 10 MB limit" : ""}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              {fileUrl && (
+                                <a
+                                  href={fileUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-slate-200 hover:border-blue-600 text-blue-600 font-semibold transition-colors"
+                                  title="Open PDF in new tab"
+                                >
+                                  <span>Open</span>
+                                  <ExternalLink className="w-3 h-3" />
+                                </a>
+                              )}
+                              {selectedFile && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleClearPdf(key, inputId)}
+                                  className="p-1 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                                  title="Clear selected PDF"
+                                >
+                                  <X className="w-3.5 h-3.5" />
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Description */}
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="description" className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                    Detailed Product Description
+                  </label>
+                  <textarea
+                    id="description"
+                    name="description"
+                    required
+                    rows="4"
+                    value={formData.description}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
+                    placeholder="Provide performance ratings, insulation tolerances, raw materials, or installation details..."
+                    className="form-input resize-none"
+                  />
+                </div>
+
+                <div className="flex items-center justify-end gap-3 mt-4 pt-4 border-t border-slate-100">
+                  <button
+                    type="button"
+                    onClick={() => setIsModalOpen(false)}
+                    className="px-5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 font-bold transition-all text-sm cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="inline-flex items-center justify-center gap-2 py-2.5 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-sm disabled:opacity-50 disabled:pointer-events-none transition-all cursor-pointer text-sm"
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <div className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
+                        <span>Saving Product...</span>
+                      </>
+                    ) : (
+                      <span>{editingProduct ? "Save Changes" : "Add Product"}</span>
+                    )}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+      </div>
+    </>
+  );
+}

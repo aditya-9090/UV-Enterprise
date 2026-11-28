@@ -1,0 +1,35 @@
+[
+  {
+    "_id": "inq-101",
+    "name": "Rajesh Sharma",
+    "email": "rajesh.sharma@voltamp-power.in",
+    "phone": "+91 98250 12345",
+    "company": "VoltAmp Power Grid Solutions",
+    "message": "Need pricing and technical delivery schedule for 24 units of 33kV Porcelain Transformer Bushings and CT assemblies for our Gujarat sub-station project.",
+    "status": "new",
+    "remarks": "Spoke on call. Client needs expedited delivery within 2 weeks. Sent initial catalog.",
+    "createdAt": "2026-10-22T08:30:00.000Z"
+  },
+  {
+    "_id": "inq-102",
+    "name": "Vikram Patel",
+    "email": "v.patel@maharashtra-switchgear.com",
+    "phone": "+91 98921 54321",
+    "company": "Maharashtra Switchgear & Controls",
+    "message": "Please share urgent quotation and dimensional drawing for 11kV Vacuum Circuit Breaker 630A outdoor unit.",
+    "status": "quoted",
+    "remarks": "Quoted ₹1,85,000 + GST on 21 Oct. Waiting for board approval.",
+    "createdAt": "2026-10-21T14:15:00.000Z"
+  },
+  {
+    "_id": "inq-103",
+    "name": "Ananya Sen",
+    "email": "ananya.sen@bengal-energy.co.in",
+    "phone": "+91 94330 98765",
+    "company": "Bengal Energy & Transformers Ltd",
+    "message": "Procurement requirement for 50 Nos of High Voltage Transformer Bushing DIN 42531. Completed preliminary inspection.",
+    "status": "closed",
+    "remarks": "PO received and advance payment cleared. Dispatched batch 1.",
+    "createdAt": "2026-10-19T11:00:00.000Z"
+  }
+]

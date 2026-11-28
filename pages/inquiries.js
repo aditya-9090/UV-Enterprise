@@ -415,7 +415,7 @@ ${item.message || "N/A"}`;
           {/* Status Pipeline Filter Tabs & Search Bar */}
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
             {/* Status Filter Tabs */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 onClick={() => {
                   setSelectedStatusFilter("all");

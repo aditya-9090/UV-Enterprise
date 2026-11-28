@@ -5,6 +5,7 @@ import { FileText, ArrowRight, Eye, X, ExternalLink } from "lucide-react";
 import { motion } from "framer-motion";
 import ProductIcon from "./ProductIcon";
 import { getDocumentViewerUrl } from "@/lib/productsClient";
+import { useSiteSettings } from "@/lib/siteSettingsContext";
 
 export default function ProductCard({ 
   product, 
@@ -16,6 +17,7 @@ export default function ProductCard({
   onToggleHome = null,
   isDeleting = false 
 }) {
+  const { settings } = useSiteSettings();
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
 
   useEffect(() => {
@@ -38,9 +40,26 @@ export default function ProductCard({
   const isPdf1Base64 = typeof rawPdf1Href === "string" && rawPdf1Href.startsWith("data:");
   const isPdf2Base64 = typeof rawPdf2Href === "string" && rawPdf2Href.startsWith("data:");
 
-  // Determine correct display text for PDF
-  const pdf1Text = product.pdf1Name || (typeof product.pdf1 === 'string' && !product.pdf1.startsWith('http') ? product.pdf1 : "Datasheet (PDF)");
-  const pdf2Text = product.pdf2Name || (typeof product.pdf2 === 'string' && !product.pdf2.startsWith('http') ? product.pdf2 : "Specification (PDF)");
+  // Determine clean display text for PDFs (preferring Site Settings global labels when enabled)
+  const defaultPdf1Label = settings.pdf1Label || "Technical Datasheet";
+  const defaultPdf2Label = settings.pdf2Label || "Specification Drawing";
+  const customPdf1Name =
+    product.pdf1Name && !String(product.pdf1Name).toLowerCase().endsWith(".pdf")
+      ? product.pdf1Name
+      : "";
+  const customPdf2Name =
+    product.pdf2Name && !String(product.pdf2Name).toLowerCase().endsWith(".pdf")
+      ? product.pdf2Name
+      : "";
+
+  const pdf1Text =
+    settings.useGlobalPdfLabels !== false
+      ? defaultPdf1Label
+      : customPdf1Name || defaultPdf1Label;
+  const pdf2Text =
+    settings.useGlobalPdfLabels !== false
+      ? defaultPdf2Label
+      : customPdf2Name || defaultPdf2Label;
 
   const pdf1Href = getDocumentViewerUrl(rawPdf1Href, pdf1Text);
   const pdf2Href = getDocumentViewerUrl(rawPdf2Href, pdf2Text);
@@ -79,6 +98,35 @@ export default function ProductCard({
         }`}
       >
         <div>
+          {isAdmin && (
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <button
+                type="button"
+                onClick={() => onToggleHome && onToggleHome(product)}
+                className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border transition-colors cursor-pointer ${
+                  product.showOnHome !== false
+                    ? "bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100"
+                    : "bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200"
+                }`}
+                title="Click to toggle whether this product appears on the Home Page"
+              >
+                {product.showOnHome !== false ? "★ Home" : "☆ Hidden"}
+              </button>
+              <button
+                type="button"
+                onClick={() => onToggleActive && onToggleActive(product)}
+                className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border transition-colors cursor-pointer ${
+                  product.isActive !== false
+                    ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
+                    : "bg-slate-200 text-slate-600 border-slate-300 hover:bg-slate-300"
+                }`}
+                title="Click to toggle Active / Inactive"
+              >
+                {product.isActive !== false ? "● Active" : "○ Inactive"}
+              </button>
+            </div>
+          )}
+
           {/* Schematic Image Container */}
           <div
             onClick={() => !isAdmin && setIsDetailsOpen(true)}
@@ -86,34 +134,6 @@ export default function ProductCard({
               !isAdmin ? "cursor-pointer" : ""
             }`}
           >
-            {isAdmin && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => onToggleHome && onToggleHome(product)}
-                  className={`absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold border transition-colors cursor-pointer z-10 ${
-                    product.showOnHome !== false
-                      ? "bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100"
-                      : "bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200"
-                  }`}
-                  title="Click to toggle whether this product appears on the Home Page"
-                >
-                  {product.showOnHome !== false ? "★ Home" : "☆ Hidden"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onToggleActive && onToggleActive(product)}
-                  className={`absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold border transition-colors cursor-pointer z-10 ${
-                    product.isActive !== false
-                      ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
-                      : "bg-slate-200 text-slate-600 border-slate-300 hover:bg-slate-300"
-                  }`}
-                  title="Click to toggle Active / Inactive"
-                >
-                  {product.isActive !== false ? "● Active" : "○ Inactive"}
-                </button>
-              </>
-            )}
             <motion.div
               animate={productImage ? {} : { y: [0, -5, 0] }}
               transition={productImage ? {} : {

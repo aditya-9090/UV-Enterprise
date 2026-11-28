@@ -1,22 +1,25 @@
 import { useState, useEffect, useRef } from "react";
 import Head from "next/head";
 import { useRouter } from "next/router";
-import { CheckCircle, Upload, X, Plus, LogOut, Search, FileText, ExternalLink } from "lucide-react";
+import { CheckCircle, AlertCircle, Upload, X, Plus, LogOut, Search, FileText, ExternalLink } from "lucide-react";
 import AdminTabs from "@/components/AdminTabs";
 import ProductCard from "@/components/ProductCard";
 import fallbackProducts from "@/data/products.json";
 import { getDocumentViewerUrl } from "@/lib/productsClient";
+import { useSiteSettings } from "@/lib/siteSettingsContext";
 
 const generateLocalProductId = () => `custom-${Date.now()}`;
 
 export default function AddProduct() {
   const router = useRouter();
+  const { settings } = useSiteSettings();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [products, setProducts] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   
   const [formData, setFormData] = useState({
     name: "",
+    tagline: "",
     description: "",
     imageName: "",
     pdf1Name: "",
@@ -36,6 +39,8 @@ export default function AddProduct() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const [actionError, setActionError] = useState("");
   const [isDeleting, setIsDeleting] = useState(null);
   const [editingProduct, setEditingProduct] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
@@ -236,8 +241,10 @@ export default function AddProduct() {
 
   const handleEditClick = (product) => {
     setEditingProduct(product);
+    setSubmitError("");
     setFormData({
       name: product.name,
+      tagline: product.tagline || "",
       description: product.description,
       imageName: product.imageUrl || product.image ? "Existing Asset (Will preserve if not replaced)" : "",
       pdf1Name: product.pdf1Name || (product.pdf1 && !product.pdf1.startsWith("http") ? product.pdf1 : "Existing Datasheet"),
@@ -259,14 +266,16 @@ export default function AddProduct() {
 
   const handleAddClick = () => {
     setEditingProduct(null);
+    setSubmitError("");
     setFormData({
       name: "",
+      tagline: "",
       description: "",
       imageName: "",
       pdf1Name: "",
       pdf2Name: "",
-      pdf1Label: "Technical Datasheet",
-      pdf2Label: "Specification Drawing",
+      pdf1Label: settings.pdf1Label || "Technical Datasheet",
+      pdf2Label: settings.pdf2Label || "Specification Drawing",
       showOnHome: true,
     });
     setFiles({
@@ -281,6 +290,7 @@ export default function AddProduct() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setSubmitError("");
 
     try {
       let isApiSuccessful = false;
@@ -289,11 +299,11 @@ export default function AddProduct() {
       try {
         const payload = new FormData();
         payload.append("name", formData.name);
+        payload.append("tagline", formData.tagline.trim());
         payload.append("description", formData.description);
         payload.append("pdf1Name", formData.pdf1Label.trim() || formData.pdf1Name || "Technical Datasheet");
         payload.append("pdf2Name", formData.pdf2Label.trim() || formData.pdf2Name || "Specification Drawing");
         payload.append("showOnHome", String(formData.showOnHome));
-        if (formData.tagline) payload.append("tagline", formData.tagline);
 
         if (files.image) payload.append("image", files.image);
         if (files.pdf1) payload.append("pdf1", files.pdf1);
@@ -347,6 +357,7 @@ export default function AddProduct() {
               return {
                 ...p,
                 name: formData.name,
+                tagline: formData.tagline.trim(),
                 description: formData.description,
                 image: imageUrl || p.image,
                 imageUrl: imageUrl || p.imageUrl,
@@ -365,6 +376,7 @@ export default function AddProduct() {
             _id: localId,
             id: localId,
             name: formData.name,
+            tagline: formData.tagline.trim(),
             description: formData.description,
             image: imageUrl || "/file.svg",
             imageUrl: imageUrl || "/file.svg",
@@ -386,6 +398,7 @@ export default function AddProduct() {
       setSubmitSuccess(true);
       setFormData({
         name: "",
+        tagline: "",
         description: "",
         imageName: "",
         pdf1Name: "",
@@ -407,7 +420,7 @@ export default function AddProduct() {
         setIsModalOpen(false);
       }, 1500);
     } catch (err) {
-      alert("An error occurred during submission: " + err.message);
+      setSubmitError("An error occurred during submission: " + err.message);
     } finally {
       setIsSubmitting(false);
     }
@@ -418,6 +431,7 @@ export default function AddProduct() {
       return;
     }
 
+    setActionError("");
     setIsDeleting(productId);
     try {
       // 1. Try deleting via API if not demo
@@ -442,7 +456,7 @@ export default function AddProduct() {
         setProducts((prev) => prev.filter((p) => (p._id || p.id) !== productId));
       }
     } catch (err) {
-      alert("An error occurred: " + err.message);
+      setActionError("Could not delete product: " + err.message);
     } finally {
       setIsDeleting(null);
     }
@@ -541,6 +555,18 @@ export default function AddProduct() {
         {/* Dashboard Grid / Cards */}
         <section className="w-full max-w-7xl mx-auto px-6 py-12 flex-1 animate-fade-in">
           {/* Search bar for admin dashboard */}
+          {actionError && (
+            <div className="flex items-center justify-between gap-3 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-xs mb-6">
+              <div className="flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{actionError}</span>
+              </div>
+              <button type="button" onClick={() => setActionError("")} className="text-red-500 hover:text-red-700 cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+
           <div className="max-w-md mb-8 relative">
             <span className="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none text-slate-400">
               <Search className="w-4 h-4" />
@@ -606,31 +632,55 @@ export default function AddProduct() {
                 </button>
               </div>
 
-              {/* Success Alert inside Modal */}
+              {/* Success / Error Alerts inside Modal */}
               {submitSuccess && (
                 <div className="flex items-center gap-3 bg-green-50 border border-green-200 text-green-700 px-4 py-3.5 rounded-xl text-sm mb-6">
                   <CheckCircle className="w-5 h-5 shrink-0" />
                   <span>Product successfully saved and published!</span>
                 </div>
               )}
+              {submitError && (
+                <div className="flex items-center gap-3 bg-red-50 border border-red-200 text-red-700 px-4 py-3.5 rounded-xl text-sm mb-6">
+                  <AlertCircle className="w-5 h-5 shrink-0" />
+                  <span>{submitError}</span>
+                </div>
+              )}
 
               {/* Modal Form */}
               <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-                {/* Product Name */}
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="name" className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                    Product Name
-                  </label>
-                  <input
-                    type="text"
-                    id="name"
-                    name="name"
-                    required
-                    value={formData.name}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
-                    placeholder="e.g. Copper Terminal Bushing"
-                    className="form-input"
-                  />
+                {/* Product Name & Tagline */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="name" className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                      Product Name
+                    </label>
+                    <input
+                      type="text"
+                      id="name"
+                      name="name"
+                      required
+                      value={formData.name}
+                      onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
+                      placeholder="e.g. Copper Terminal Bushing"
+                      className="form-input"
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="tagline" className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                      Spec Tagline (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      id="tagline"
+                      name="tagline"
+                      maxLength={100}
+                      value={formData.tagline}
+                      onChange={(e) => setFormData((prev) => ({ ...prev, tagline: e.target.value }))}
+                      placeholder="e.g. CRGO • 0.27mm or Nylon 66"
+                      className="form-input"
+                    />
+                  </div>
                 </div>
 
                 {/* Image Upload */}

@@ -225,11 +225,29 @@ export default function Home() {
               <p className="text-sm">Loading product catalogue...</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-              {products.map((product, i) => (
-                <ProductCard key={product._id || product.id} product={product} index={i} />
-              ))}
-            </div>
+            <>
+              {products.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                  {products.map((product, i) => (
+                    <ProductCard key={product._id || product.id} product={product} index={i} />
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-12 text-slate-500 text-sm bg-slate-50 border border-dashed border-slate-200 rounded-2xl">
+                  Explore our full range of transformer and power supply components in the catalog.
+                </div>
+              )}
+
+              <div className="mt-12 flex justify-center">
+                <Link
+                  href="/products"
+                  className="group inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-sm font-bold border-2 border-slate-300 hover:border-blue-600 hover:bg-blue-50 text-slate-800 hover:text-blue-600 shadow-xs transition-all duration-200"
+                >
+                  <span>View All Products</span>
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </Link>
+              </div>
+            </>
           )}
         </section>
 

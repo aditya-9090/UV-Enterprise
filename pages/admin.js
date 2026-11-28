@@ -342,7 +342,7 @@ ${inq.message || "N/A"}`;
                     </div>
                   </div>
 
-                  <div className="flex items-baseline gap-3 mb-2">
+                  <div className="flex items-baseline gap-3">
                     <span className="text-4xl font-extrabold text-slate-900 tracking-tight">
                       {loadingStats ? "..." : productCount}
                     </span>
@@ -350,10 +350,6 @@ ${inq.message || "N/A"}`;
                       Total Products
                     </span>
                   </div>
-
-                  <p className="text-xs text-slate-500 leading-relaxed">
-                    Active transformer components and power assemblies listed in public catalogue with technical PDF specifications.
-                  </p>
                 </div>
 
                 <div className="pt-6 mt-6 border-t border-slate-100 flex items-center justify-between">
@@ -387,7 +383,7 @@ ${inq.message || "N/A"}`;
                     </div>
                   </div>
 
-                  <div className="flex items-baseline gap-3 mb-2">
+                  <div className="flex items-baseline gap-3">
                     <span className="text-4xl font-extrabold text-slate-900 tracking-tight">
                       {loadingStats ? "..." : inquiryCount}
                     </span>
@@ -395,10 +391,6 @@ ${inq.message || "N/A"}`;
                       Total Inquiries
                     </span>
                   </div>
-
-                  <p className="text-xs text-slate-500 leading-relaxed">
-                    Quotes requested by potential buyers, client specifications, and contact form entries logged into database.
-                  </p>
                 </div>
 
                 <div className="pt-6 mt-6 border-t border-slate-100 flex items-center justify-between">
@@ -409,10 +401,6 @@ ${inq.message || "N/A"}`;
                     <span>View Inquiries & Emails</span>
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                   </Link>
-
-                  <span className="text-xs font-medium text-slate-400">
-                    MongoDB Lead Store
-                  </span>
                 </div>
               </div>
             </div>

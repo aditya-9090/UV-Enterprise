@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CheckCircle, Send, Sparkles } from "lucide-react";
+import { CheckCircle, AlertCircle, Send, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
 
 export default function RFQSection() {
@@ -12,6 +12,7 @@ export default function RFQSection() {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -21,6 +22,7 @@ export default function RFQSection() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setSubmitError("");
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
@@ -36,10 +38,10 @@ export default function RFQSection() {
         setFormData({ name: "", email: "", phone: "", company: "", message: "" });
         setTimeout(() => setSubmitSuccess(false), 5000);
       } else {
-        alert("Failed to submit inquiry: " + (result.error || "Unknown error"));
+        setSubmitError("Failed to submit inquiry: " + (result.error || "Unknown error"));
       }
     } catch (err) {
-      alert("An error occurred: " + err.message);
+      setSubmitError("An error occurred: " + err.message);
     } finally {
       setIsSubmitting(false);
     }
@@ -71,7 +73,7 @@ export default function RFQSection() {
               <span>Technical Specifications</span>
             </div>
             <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
-              Partner with India's Precision Component Manufacturers
+              Partner with India&apos;s Precision Component Manufacturers
             </h2>
             <p className="text-slate-600 text-sm leading-relaxed">
               Submit your technical drawings, dimensions, or custom bobbin designs. Our engineering and manufacturing desk in Chhatrapati Sambhajinagar reviews all requests within 24 hours.
@@ -141,6 +143,13 @@ export default function RFQSection() {
                   <div className="flex items-center gap-3 bg-green-50 border border-green-200 text-green-700 px-3.5 py-3 rounded-xl text-xs">
                     <CheckCircle className="w-4 h-4 shrink-0" />
                     <span>Quote request logged! Our sales desk will email you detailed estimates within 24 hours.</span>
+                  </div>
+                )}
+
+                {submitError && (
+                  <div className="flex items-center gap-3 bg-red-50 border border-red-200 text-red-700 px-3.5 py-3 rounded-xl text-xs">
+                    <AlertCircle className="w-4 h-4 shrink-0" />
+                    <span>{submitError}</span>
                   </div>
                 )}
 

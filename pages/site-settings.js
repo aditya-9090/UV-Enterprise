@@ -179,6 +179,9 @@ export default function SiteSettingsPage() {
         fd.append("twitterUrl", normalizedPayload.twitterUrl);
         fd.append("googleMapsUrl", normalizedPayload.googleMapsUrl);
         fd.append("googleMapsEmbedUrl", normalizedPayload.googleMapsEmbedUrl);
+        fd.append("pdf1Label", normalizedPayload.pdf1Label);
+        fd.append("pdf2Label", normalizedPayload.pdf2Label);
+        fd.append("useGlobalPdfLabels", String(normalizedPayload.useGlobalPdfLabels));
         fd.append("aboutVisionQuote", normalizedPayload.aboutVisionQuote);
         fd.append("aboutVisionAuthor", normalizedPayload.aboutVisionAuthor);
         fd.append("partnerLogos", JSON.stringify(normalizedPayload.partnerLogos));
@@ -261,14 +264,34 @@ export default function SiteSettingsPage() {
                   Manage your company brochure PDF, contact numbers, clients, testimonials, and About page details
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-red-200 hover:bg-red-50 text-red-600 font-bold transition-all cursor-pointer text-sm self-start md:self-auto"
-              >
-                <LogOut className="w-4 h-4" />
-                <span>Logout</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-3 self-start md:self-auto">
+                <button
+                  type="submit"
+                  form="site-settings-form"
+                  disabled={loading || saving || isBrochureOversize}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-xs disabled:opacity-50 disabled:pointer-events-none transition-all cursor-pointer text-sm"
+                >
+                  {saving ? (
+                    <>
+                      <div className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
+                      <span>Saving...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Save className="w-4 h-4" />
+                      <span>Save Changes</span>
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-red-200 hover:bg-red-50 text-red-600 font-bold transition-all cursor-pointer text-sm"
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span>Logout</span>
+                </button>
+              </div>
             </div>
 
             <AdminTabs active="settings" />
@@ -282,7 +305,7 @@ export default function SiteSettingsPage() {
               <div className="w-8 h-8 rounded-full border-4 border-blue-600 border-t-transparent animate-spin" />
             </div>
           ) : (
-            <form onSubmit={handleSave} className="flex flex-col gap-8">
+            <form id="site-settings-form" onSubmit={handleSave} className="flex flex-col gap-8">
               {saveSuccess && (
                 <div className="flex items-center gap-3 bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-xl text-sm font-medium">
                   <CheckCircle className="w-5 h-5 text-emerald-600 shrink-0" />
@@ -948,6 +971,64 @@ export default function SiteSettingsPage() {
                       <span>Add</span>
                     </button>
                   </div>
+                </div>
+
+                {/* Product Card PDF Labels */}
+                <div className="pt-4 border-t border-slate-100 flex flex-col gap-4">
+                  <div>
+                    <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
+                      Product Card PDF Button Labels
+                    </label>
+                    <p className="text-[11px] text-slate-500 mt-0.5">
+                      Controls the text shown on the two PDF download links on product cards instead of raw uploaded filenames
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1.5">
+                        PDF 1 Button Label
+                      </label>
+                      <input
+                        type="text"
+                        value={form.pdf1Label}
+                        onChange={(e) => setForm((p) => ({ ...p, pdf1Label: e.target.value }))}
+                        placeholder="Technical Datasheet"
+                        className="form-input text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1.5">
+                        PDF 2 Button Label
+                      </label>
+                      <input
+                        type="text"
+                        value={form.pdf2Label}
+                        onChange={(e) => setForm((p) => ({ ...p, pdf2Label: e.target.value }))}
+                        placeholder="Specification Drawing"
+                        className="form-input text-xs"
+                      />
+                    </div>
+                  </div>
+
+                  <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 cursor-pointer">
+                    <div>
+                      <span className="text-xs font-bold text-slate-800 block">
+                        Use these global labels on all product cards
+                      </span>
+                      <span className="text-[11px] text-slate-500">
+                        Overrides per-product uploaded filenames (e.g. raw .pdf names) everywhere
+                      </span>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={form.useGlobalPdfLabels !== false}
+                      onChange={(e) =>
+                        setForm((p) => ({ ...p, useGlobalPdfLabels: e.target.checked }))
+                      }
+                      className="w-4 h-4 accent-blue-600 rounded cursor-pointer shrink-0"
+                    />
+                  </label>
                 </div>
               </div>
 

@@ -23,6 +23,8 @@ const STRING_FIELDS = [
   "twitterUrl",
   "googleMapsUrl",
   "googleMapsEmbedUrl",
+  "pdf1Label",
+  "pdf2Label",
   "aboutVisionQuote",
   "aboutVisionAuthor",
 ];
@@ -82,6 +84,11 @@ export default async function handler(req, res) {
           if (body[field] !== undefined) {
             updateData[field] = String(body[field]).trim();
           }
+        }
+
+        if (body.useGlobalPdfLabels !== undefined) {
+          updateData.useGlobalPdfLabels =
+            body.useGlobalPdfLabels === true || body.useGlobalPdfLabels === "true";
         }
 
         for (const field of JSON_ARRAY_FIELDS) {

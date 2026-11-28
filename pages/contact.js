@@ -6,7 +6,12 @@ import PageHero from "@/components/PageHero";
 import RFQSection from "@/components/RFQSection";
 import TechTicker from "@/components/TechTicker";
 import { useSiteSettings } from "@/lib/siteSettingsContext";
-import { toGoogleMapsDirectionsUrl, toGoogleMapsEmbedUrl } from "@/lib/defaultSiteSettings";
+import {
+  toGoogleMapsDirectionsUrl,
+  toGoogleMapsEmbedUrl,
+  toTelHref,
+  toWhatsAppHref,
+} from "@/lib/defaultSiteSettings";
 
 export default function Contact() {
   const { settings } = useSiteSettings();
@@ -18,23 +23,29 @@ export default function Contact() {
     {
       icon: <MapPin className="w-5 h-5 text-blue-600" />,
       title: "Office Location & Address",
-      lines: [settings.address],
+      entries: [{ text: settings.address }],
       link: { href: directionsUrl, label: "Get Directions" },
     },
     {
       icon: <Phone className="w-4 h-4 text-blue-600" />,
       title: "Phone Number",
-      lines: [`Mobile: ${settings.callPhone}`],
+      entries: [{ text: `Mobile: ${settings.callPhone}`, href: toTelHref(settings.callPhone) }],
     },
     {
       icon: <Mail className="w-4 h-4 text-blue-600" />,
       title: "Email Address",
-      lines: emailLines,
+      entries: emailLines.map((addr) => ({ text: addr, href: `mailto:${addr}` })),
     },
     {
       icon: <MessageSquare className="w-4 h-4 text-blue-600" />,
       title: "WhatsApp Chat",
-      lines: [`WhatsApp: ${settings.whatsappNumber}`],
+      entries: [
+        {
+          text: `WhatsApp: ${settings.whatsappNumber}`,
+          href: toWhatsAppHref(settings.whatsappNumber, settings.whatsappMessage),
+          external: true,
+        },
+      ],
     },
   ];
 
@@ -83,9 +94,25 @@ export default function Contact() {
                   </div>
                   <div>
                     <h4 className="text-slate-800 font-bold text-sm mb-2">{item.title}</h4>
-                    {item.lines.map((line, j) => (
-                      <p key={j} className="text-sm text-slate-600 leading-relaxed">{line}</p>
-                    ))}
+                    <div className="flex flex-col gap-1">
+                      {item.entries.map((entry, j) =>
+                        entry.href ? (
+                          <a
+                            key={j}
+                            href={entry.href}
+                            target={entry.external ? "_blank" : undefined}
+                            rel={entry.external ? "noopener noreferrer" : undefined}
+                            className="text-sm text-slate-600 hover:text-blue-600 transition-colors leading-relaxed break-words"
+                          >
+                            {entry.text}
+                          </a>
+                        ) : (
+                          <p key={j} className="text-sm text-slate-600 leading-relaxed">
+                            {entry.text}
+                          </p>
+                        )
+                      )}
+                    </div>
                     {item.link && (
                       <a
                         href={item.link.href}

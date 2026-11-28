@@ -36,7 +36,7 @@ export default function Clients() {
           <p className="text-center text-xs font-bold uppercase tracking-widest text-slate-500 mb-12">
             Trusted Component Partner for Key Electrical Brands
           </p>
-          <div className="grid grid-cols-2 md:grid-cols-6 gap-8 items-center justify-items-center">
+          <div className="grid grid-cols-2 md:grid-cols-6 gap-4 sm:gap-6 items-center justify-items-center">
             {partnerLogos.map((logo, i) => (
               <motion.div
                 key={i}
@@ -44,9 +44,12 @@ export default function Clients() {
                 whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.4, delay: i * 0.08 }}
-                className="w-full text-center py-6 px-4 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 font-extrabold text-base md:text-lg select-none hover:border-blue-600 hover:bg-white hover:text-blue-600 transition-all duration-300 shadow-sm"
+                className="w-full text-center py-5 px-4 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 hover:border-blue-600 hover:bg-white hover:text-blue-600 transition-all duration-300 shadow-xs select-none"
               >
-                {logo}
+                <span className="font-extrabold text-base md:text-lg block">{logo}</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mt-0.5 block">
+                  OEM Partner
+                </span>
               </motion.div>
             ))}
           </div>
@@ -76,7 +79,7 @@ export default function Clients() {
                     <Quote className="w-4 h-4 text-blue-600" />
                   </div>
                   <p className="text-sm text-slate-600 leading-relaxed italic mb-6 mt-2">
-                    "{t.quote}"
+                    &ldquo;{t.quote}&rdquo;
                   </p>
                   <div>
                     <h4 className="text-slate-900 font-bold text-sm">{t.author}</h4>

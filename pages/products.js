@@ -98,7 +98,25 @@ export default function Products() {
         </section>
 
         {/* Products Grid */}
-        <section className="w-full max-w-7xl mx-auto px-6 pb-28 relative z-10">
+        <section className="w-full max-w-7xl mx-auto px-6 pb-20 md:pb-28 relative z-10">
+          {!loading && (
+            <div className="flex items-center justify-between mb-6 text-xs text-slate-500 font-medium">
+              <span>
+                Showing <strong className="text-slate-800">{filteredProducts.length}</strong>{" "}
+                {filteredProducts.length === 1 ? "component" : "components"}
+              </span>
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  className="text-blue-600 font-bold hover:underline cursor-pointer"
+                >
+                  Reset Search
+                </button>
+              )}
+            </div>
+          )}
+
           {loading && products.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-slate-400">
               <div className="w-8 h-8 rounded-full border-4 border-blue-600 border-t-transparent animate-spin mb-4" />
@@ -113,8 +131,19 @@ export default function Products() {
           )}
 
           {!loading && filteredProducts.length === 0 && (
-            <div className="text-center py-16 text-slate-400 italic bg-slate-50 border border-dashed border-slate-200 rounded-2xl max-w-3xl mx-auto">
-              No products found matching &quot;{searchQuery}&quot;.
+            <div className="text-center py-14 px-6 bg-slate-50 border border-dashed border-slate-200 rounded-2xl max-w-3xl mx-auto">
+              <p className="text-slate-500 text-sm italic">
+                No products found matching &quot;{searchQuery}&quot;.
+              </p>
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  className="mt-4 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer transition-colors"
+                >
+                  Clear Search
+                </button>
+              )}
             </div>
           )}
         </section>

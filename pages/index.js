@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import Head from "next/head";
-import { ArrowRight, Download } from "lucide-react";
+import { ArrowRight, Download, ShieldCheck, Wrench, Layers, Truck } from "lucide-react";
 import { motion } from "framer-motion";
 import AmbientGlow from "@/components/AmbientGlow";
 import ProductCard from "@/components/ProductCard";
@@ -122,6 +122,16 @@ export default function Home() {
           />
           
           <div className="max-w-7xl mx-auto px-6 flex flex-col items-center text-center relative z-10">
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, ease: "easeOut" }}
+              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-200 text-xs font-bold tracking-wide mb-6"
+            >
+              <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
+              <span>ISO 9001:2015 Certified • Chhatrapati Sambhajinagar</span>
+            </motion.div>
+
             <motion.h1
               initial={{ opacity: 0, y: 25 }}
               animate={{ opacity: 1, y: 0 }}
@@ -145,11 +155,11 @@ export default function Home() {
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.4, ease: "easeOut" }}
-              className="flex flex-col sm:flex-row items-center justify-center gap-4"
+              className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto"
             >
               <Link
                 href="/contact"
-                className="group inline-flex items-center gap-2 px-8 py-3.5 rounded-full text-base font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
+                className="group w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full text-base font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
               >
                 <span>Contact Us</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -159,7 +169,7 @@ export default function Home() {
                   href={getDocumentViewerUrl(settings.brochureUrl, settings.brochureName || "UV_Enterprise_Brochure.pdf")}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-2 px-8 py-3.5 rounded-full text-base font-semibold border border-slate-700 hover:border-slate-500 hover:bg-slate-800 text-white shadow-sm hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 cursor-pointer"
+                  className="group w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full text-base font-semibold border border-slate-700 hover:border-slate-500 hover:bg-slate-800 text-white shadow-sm hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 cursor-pointer"
                 >
                   <Download className="w-4 h-4 text-slate-400 group-hover:text-white group-hover:scale-110 transition-all" />
                   <span>Download Brochure</span>
@@ -175,18 +185,31 @@ export default function Home() {
                     link.download = "UV_Enterprise_Product_Brochure.pdf";
                     link.click();
                   }}
-                  className="group inline-flex items-center gap-2 px-8 py-3.5 rounded-full text-base font-semibold border border-slate-700 hover:border-slate-500 hover:bg-slate-800 text-white shadow-sm hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 cursor-pointer"
+                  className="group w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full text-base font-semibold border border-slate-700 hover:border-slate-500 hover:bg-slate-800 text-white shadow-sm hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 cursor-pointer"
                 >
                   <Download className="w-4 h-4 text-slate-400 group-hover:text-white group-hover:scale-110 transition-all" />
                   <span>Download Brochure</span>
                 </a>
               )}
             </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.8, delay: 0.55 }}
+              className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-slate-400 font-medium"
+            >
+              <span>In-House Injection Molding</span>
+              <span className="hidden sm:inline text-slate-600">•</span>
+              <span>Pan-India OEM Dispatch</span>
+              <span className="hidden sm:inline text-slate-600">•</span>
+              <span>24h Quotation Turnaround</span>
+            </motion.div>
           </div>
         </section>
 
         {/* Stats Banner */}
-        <section className="section-alt w-full py-16 relative z-10">
+        <section className="section-alt w-full py-12 md:py-16 relative z-10">
           <div className="max-w-7xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-6">
             {stats.map((stat, i) => (
               <motion.div
@@ -209,8 +232,8 @@ export default function Home() {
         </section>
 
         {/* Core Manufacturing & Trading Grid */}
-        <section className="w-full max-w-7xl mx-auto px-6 py-24 relative z-10">
-          <div className="text-center mb-16">
+        <section className="w-full max-w-7xl mx-auto px-6 py-16 md:py-20 relative z-10">
+          <div className="text-center mb-12 md:mb-14">
             <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 mb-4">
               Our Core Manufacturing & Trading Portfolio
             </h2>
@@ -249,6 +272,47 @@ export default function Home() {
               </div>
             </>
           )}
+        </section>
+
+        {/* Why Choose UV Enterprise Capabilities Strip */}
+        <section className="w-full max-w-7xl mx-auto px-6 pb-16 md:pb-20 relative z-10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {[
+              {
+                icon: Wrench,
+                title: "Custom Mold Tooling",
+                desc: "Precision injection molding for standard and custom multi-pin bobbins.",
+              },
+              {
+                icon: Layers,
+                title: "Virgin Dielectric Grades",
+                desc: "Nylon 66, PBT & glass-filled polymers built for high thermal ratings.",
+              },
+              {
+                icon: ShieldCheck,
+                title: "BIS & ISO Tested",
+                desc: "Consistent permeability and thickness tolerances across every batch.",
+              },
+              {
+                icon: Truck,
+                title: "OEM Buffer Stock",
+                desc: "Scheduled dispatches across India from our MIDC Waluj facility.",
+              },
+            ].map(({ icon: Icon, title, desc }, idx) => (
+              <div
+                key={idx}
+                className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 flex items-start gap-3.5"
+              >
+                <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+                  <Icon className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900">{title}</h3>
+                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">{desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
         </section>
 
         {/* Reusable RFQ Contact Form Section */}

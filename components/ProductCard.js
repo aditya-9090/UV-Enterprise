@@ -185,10 +185,15 @@ export default function ProductCard({
                   target={!pdf.isBase64 ? "_blank" : undefined}
                   download={pdf.isBase64 ? pdf.downloadName : undefined}
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-blue-600 transition-colors bg-slate-50 py-2 px-3 rounded-xl border border-slate-200"
+                  className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-700 hover:text-blue-600 transition-colors bg-slate-50 py-2 px-3 rounded-xl border border-slate-200"
                 >
-                  <FileText className="w-4 h-4 text-blue-600 shrink-0" />
-                  <span className="truncate">{pdf.text}</span>
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <FileText className="w-4 h-4 text-blue-600 shrink-0" />
+                    <span className="truncate">{pdf.text}</span>
+                  </div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-500 shrink-0">
+                    PDF
+                  </span>
                 </a>
               ) : (
                 <span
@@ -231,7 +236,7 @@ export default function ProductCard({
                 <span>View Details</span>
               </button>
               <Link
-                href="/contact"
+                href={`/contact?product=${encodeURIComponent(product.name || "")}`}
                 className="group flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-xs font-bold text-white shadow-xs transition-all"
               >
                 <span>Inquire</span>
@@ -346,7 +351,7 @@ export default function ProductCard({
                   Close
                 </button>
                 <Link
-                  href="/contact"
+                  href={`/contact?product=${encodeURIComponent(product.name || "")}`}
                   onClick={() => setIsDetailsOpen(false)}
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs transition-colors"
                 >

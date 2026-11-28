@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useRouter } from "next/router";
 import { CheckCircle, AlertCircle, Send, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
 
 export default function RFQSection() {
+  const router = useRouter();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -13,6 +15,22 @@ export default function RFQSection() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [submitError, setSubmitError] = useState("");
+
+  useEffect(() => {
+    const productParam = router.query?.product;
+    if (typeof productParam === "string" && productParam.trim()) {
+      queueMicrotask(() => {
+        setFormData((prev) =>
+          prev.message.trim()
+            ? prev
+            : {
+                ...prev,
+                message: `Interested in: ${productParam.trim()}\nQuantity / Specifications: `,
+              }
+        );
+      });
+    }
+  }, [router.query?.product]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -62,9 +80,9 @@ export default function RFQSection() {
   ];
 
   return (
-    <section className="section-alt w-full py-20 relative z-10">
-      <div className="max-w-7xl mx-auto px-0 md:px-6 w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+    <section className="section-alt w-full py-14 md:py-20 relative z-10">
+      <div className="max-w-7xl mx-auto px-4 md:px-6 w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           
           {/* Left Column: Guarantees & Technical Details (hidden on mobile, visible on desktop) */}
           <div className="hidden lg:flex lg:col-span-5 flex-col gap-6 animate-fade-in">
@@ -93,12 +111,24 @@ export default function RFQSection() {
 
           {/* Right Column: Form Container */}
           <div className="lg:col-span-7 w-full">
+            <div className="lg:hidden text-center mb-6">
+              <div className="hero-badge mb-3 inline-flex">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Request Quotation</span>
+              </div>
+              <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">
+                Partner with UV Enterprise
+              </h2>
+              <p className="text-xs text-slate-600 mt-1.5">
+                Get technical pricing estimates within 24 hours.
+              </p>
+            </div>
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
-              className="glass-card rounded-none md:rounded-2xl p-6 md:p-8 bg-white shadow-md"
+              className="glass-card rounded-2xl p-5 sm:p-6 md:p-8 bg-white shadow-md"
             >
               <h3 className="text-lg font-bold text-slate-900 mb-5">Submit Pricing Request</h3>
 

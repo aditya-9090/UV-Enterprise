@@ -67,6 +67,16 @@ export default function About() {
               <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
                 Our Growth Story
               </h2>
+              <div className="flex flex-wrap gap-2">
+                {["2008 Established", "2014 Injection Molding", "Pan-India OEM Partner"].map((milestone) => (
+                  <span
+                    key={milestone}
+                    className="px-3 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-bold text-blue-700 shadow-2xs"
+                  >
+                    {milestone}
+                  </span>
+                ))}
+              </div>
               {aboutStory.map((paragraph, idx) => (
                 <p key={idx} className="text-slate-600 leading-relaxed text-sm">
                   {paragraph}

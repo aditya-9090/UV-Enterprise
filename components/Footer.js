@@ -111,11 +111,14 @@ export default function Footer() {
         <p className="text-xs text-slate-500">
           &copy; {currentYear} UV Enterprise, Chhatrapati Sambhajinagar. All rights reserved.
         </p>
-        <div className="flex gap-5">
-          {["Terms of Business", "Quality Policy", "GST Compliance"].map((item) => (
-            <Link key={item} href="#" className="text-xs text-slate-500 hover:text-blue-600 transition-colors">
+        <div className="flex flex-wrap justify-center gap-2">
+          {["ISO 9001:2015 Certified", "GST Compliant", "MIDC Waluj Plant"].map((item) => (
+            <span
+              key={item}
+              className="text-[11px] font-semibold text-slate-500 bg-white border border-slate-200 px-2.5 py-1 rounded-full"
+            >
               {item}
-            </Link>
+            </span>
           ))}
         </div>
       </div>

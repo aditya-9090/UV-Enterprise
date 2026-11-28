@@ -23,6 +23,27 @@ import fallbackProducts from "@/data/products.json";
 import fallbackInquiries from "@/data/inquiries.json";
 import AdminTabs from "@/components/AdminTabs";
 
+function formatInquiryAge(dateValue) {
+  if (!dateValue) return "";
+  const created = new Date(dateValue);
+  if (Number.isNaN(created.getTime())) return "";
+
+  const diffMins = Math.floor((Date.now() - created.getTime()) / 60000);
+  let relative = "";
+  if (diffMins < 1) relative = "Just now";
+  else if (diffMins < 60) relative = `${diffMins}m ago`;
+  else if (diffMins < 1440) relative = `${Math.floor(diffMins / 60)}h ago`;
+  else relative = `${Math.floor(diffMins / 1440)}d ago`;
+
+  const formatted = created.toLocaleString("en-IN", {
+    day: "numeric",
+    month: "short",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+  return `${relative} • ${formatted}`;
+}
+
 export default function AdminPortal() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [username, setUsername] = useState("");
@@ -445,6 +466,7 @@ ${inq.message || "N/A"}`;
                         : status === "closed"
                         ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                         : "bg-blue-50 text-blue-700 border-blue-200";
+                    const ageLabel = formatInquiryAge(inq.createdAt);
 
                     return (
                       <div key={inq._id} className="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -455,6 +477,12 @@ ${inq.message || "N/A"}`;
                             <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${statusStyle}`}>
                               {statusLabel}
                             </span>
+                            {ageLabel && (
+                              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-400">
+                                <Clock className="w-3 h-3" />
+                                <span>{ageLabel}</span>
+                              </span>
+                            )}
                           </div>
                           <p className="text-xs text-slate-500 line-clamp-1 mt-1">
                             {inq.message}

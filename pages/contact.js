@@ -16,7 +16,7 @@ export default function Contact() {
     {
       icon: <Phone className="w-4 h-4 text-blue-600" />,
       title: "Phone Number",
-      lines: ["Tel: +91 (80) 555-0144", "Mobile: +91 98860 55501"],
+      lines: ["Mobile: +91 98500 43782"],
     },
     {
       icon: <Mail className="w-4 h-4 text-blue-600" />,
@@ -26,7 +26,7 @@ export default function Contact() {
     {
       icon: <MessageSquare className="w-4 h-4 text-blue-600" />,
       title: "WhatsApp Chat",
-      lines: ["WhatsApp: +91 98860 55501"],
+      lines: ["WhatsApp: +91 98500 43782"],
     },
   ];
 

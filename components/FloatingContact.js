@@ -21,7 +21,7 @@ export default function FloatingContact() {
     <div className="fixed bottom-6 right-6 z-50 flex flex-col gap-3.5 print:hidden">
       {/* Phone Call Button */}
       <motion.a
-        href="tel:+919886055501"
+        href="tel:+919850043782"
         initial={{ scale: 0, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ type: "spring", stiffness: 260, damping: 20, delay: 0.1 }}
@@ -38,7 +38,7 @@ export default function FloatingContact() {
 
       {/* WhatsApp Button */}
       <motion.a
-        href="https://wa.me/919886055501?text=Hi%20UV%20Enterprise,%20I'm%20visiting%20your%20website%20and%20would%20like%20to%20inquire%20about%20transformer%2520components."
+        href="https://wa.me/919850043782?text=Hi%20UV%20Enterprise,%20I'm%20visiting%20your%20website%20and%20would%20like%20to%20inquire%20about%20transformer%20components."
         target="_blank"
         rel="noopener noreferrer"
         initial={{ scale: 0, opacity: 0 }}

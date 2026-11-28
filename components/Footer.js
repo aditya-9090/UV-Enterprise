@@ -85,7 +85,9 @@ export default function Footer() {
             </li>
             <li className="flex items-center gap-2.5 text-sm text-slate-600">
               <Phone className="w-4 h-4 text-blue-600 shrink-0" />
-              <span>+91 (80) 555-0144</span>
+              <a href="tel:+919850043782" className="hover:text-blue-600 transition-colors">
+                +91 98500 43782
+              </a>
             </li>
             <li className="flex items-center gap-2.5 text-sm text-slate-600">
               <Mail className="w-4 h-4 text-blue-600 shrink-0" />

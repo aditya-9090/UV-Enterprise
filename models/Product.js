@@ -52,4 +52,8 @@ const ProductSchema = new mongoose.Schema(
   }
 );
 
+if (process.env.NODE_ENV !== "production" && mongoose.models.Product) {
+  mongoose.deleteModel("Product");
+}
+
 export default mongoose.models.Product || mongoose.model("Product", ProductSchema);

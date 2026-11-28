@@ -63,4 +63,8 @@ const SiteSettingsSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+if (process.env.NODE_ENV !== "production" && mongoose.models.SiteSettings) {
+  mongoose.deleteModel("SiteSettings");
+}
+
 export default mongoose.models.SiteSettings || mongoose.model("SiteSettings", SiteSettingsSchema);

@@ -4,7 +4,6 @@ import { useRouter } from "next/router";
 import {
   Save,
   CheckCircle,
-  LogOut,
   Upload,
   FileText,
   ExternalLink,
@@ -16,7 +15,7 @@ import {
   Building2,
   BarChart3,
 } from "lucide-react";
-import AdminTabs from "@/components/AdminTabs";
+import AdminLayout from "@/components/AdminLayout";
 import { DEFAULT_SITE_SETTINGS, mergeSiteSettings } from "@/lib/defaultSiteSettings";
 import { useSiteSettings } from "@/lib/siteSettingsContext";
 import { getDocumentViewerUrl } from "@/lib/productsClient";
@@ -252,63 +251,45 @@ export default function SiteSettingsPage() {
         <meta name="description" content="Configure brochure PDF, contact details, clients, testimonials, and company info." />
       </Head>
 
-      <div className="relative flex flex-col items-center bg-slate-50/50 min-h-screen">
-        {/* Header */}
-        <section className="w-full bg-white border-b border-slate-200">
-          <div className="max-w-7xl mx-auto px-6 pt-12 pb-6">
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-              <div>
-                <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
-                  Site <span className="text-gradient">Settings</span>
-                </h1>
-                <p className="text-slate-500 text-sm mt-1">
-                  Manage your company brochure PDF, contact numbers, clients, testimonials, and About page details
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-3 self-start md:self-auto">
-                <button
-                  type="submit"
-                  form="site-settings-form"
-                  disabled={loading || saving || isBrochureOversize}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-xs disabled:opacity-50 disabled:pointer-events-none transition-all cursor-pointer text-sm"
-                >
-                  {saving ? (
-                    <>
-                      <div className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
-                      <span>Saving...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Save className="w-4 h-4" />
-                      <span>Save Changes</span>
-                    </>
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-red-200 hover:bg-red-50 text-red-600 font-bold transition-all cursor-pointer text-sm"
-                >
-                  <LogOut className="w-4 h-4" />
-                  <span>Logout</span>
-                </button>
-              </div>
-            </div>
-
-            <AdminTabs active="settings" />
-          </div>
-        </section>
-
-        {/* Form Body */}
-        <section className="w-full max-w-5xl mx-auto px-6 py-10 flex-1">
+      <AdminLayout
+        active="settings"
+        title="Site Settings"
+        subtitle="Manage brochure PDF, contact channels, maps, home stats, clients, and About Us"
+        onLogout={handleLogout}
+        actions={
+          <button
+            type="submit"
+            form="site-settings-form"
+            disabled={loading || saving || isBrochureOversize}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-xs disabled:opacity-50 disabled:pointer-events-none transition-all cursor-pointer text-xs"
+          >
+            {saving ? (
+              <>
+                <div className="w-3.5 h-3.5 rounded-full border-2 border-white border-t-transparent animate-spin" />
+                <span>Saving...</span>
+              </>
+            ) : (
+              <>
+                <Save className="w-3.5 h-3.5" />
+                <span>Save Changes</span>
+              </>
+            )}
+          </button>
+        }
+      >
+        <div>
           {loading ? (
             <div className="flex justify-center py-20">
               <div className="w-8 h-8 rounded-full border-4 border-blue-600 border-t-transparent animate-spin" />
             </div>
           ) : (
-            <form id="site-settings-form" onSubmit={handleSave} className="flex flex-col gap-6">
-              {/* Section Switcher Tabs */}
-              <div className="flex flex-wrap items-center gap-2 bg-white p-2 rounded-2xl border border-slate-200 shadow-xs">
+            <form
+              id="site-settings-form"
+              onSubmit={handleSave}
+              className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
+            >
+              {/* Left Vertical Sub-Nav on Desktop / Pill Bar on Mobile */}
+              <div className="lg:col-span-3 lg:sticky lg:top-24 flex flex-wrap lg:flex-col gap-1.5 bg-white p-2.5 rounded-2xl border border-slate-200 shadow-xs">
                 {[
                   { id: "brochure", label: "Brochure & PDFs", icon: FileText },
                   { id: "contact", label: "Contact & Maps", icon: Phone },
@@ -322,18 +303,21 @@ export default function SiteSettingsPage() {
                       key={id}
                       type="button"
                       onClick={() => setActiveTab(id)}
-                      className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                      className={`inline-flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer lg:w-full text-left ${
                         isActive
                           ? "bg-blue-600 text-white shadow-xs"
                           : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                       }`}
                     >
-                      <Icon className="w-3.5 h-3.5" />
+                      <Icon className="w-4 h-4 shrink-0" />
                       <span>{label}</span>
                     </button>
                   );
                 })}
               </div>
+
+              {/* Right Content Panel */}
+              <div className="lg:col-span-9 flex flex-col gap-6">
 
               {saveSuccess && (
                 <div className="flex items-center gap-3 bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-xl text-sm font-medium">
@@ -1094,10 +1078,11 @@ export default function SiteSettingsPage() {
                   )}
                 </button>
               </div>
+              </div>
             </form>
           )}
-        </section>
-      </div>
+        </div>
+      </AdminLayout>
     </>
   );
 }

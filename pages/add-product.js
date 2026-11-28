@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import Head from "next/head";
 import { useRouter } from "next/router";
-import { CheckCircle, AlertCircle, Upload, X, Plus, LogOut, Search, FileText, ExternalLink } from "lucide-react";
-import AdminTabs from "@/components/AdminTabs";
+import { CheckCircle, AlertCircle, Upload, X, Plus, Search, FileText, ExternalLink } from "lucide-react";
+import AdminLayout from "@/components/AdminLayout";
 import ProductCard from "@/components/ProductCard";
 import fallbackProducts from "@/data/products.json";
 import { getDocumentViewerUrl } from "@/lib/productsClient";
@@ -44,8 +44,14 @@ export default function AddProduct() {
   const [isDeleting, setIsDeleting] = useState(null);
   const [editingProduct, setEditingProduct] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
 
   const filteredProducts = products.filter((product) => {
+    if (statusFilter === "active" && product.isActive === false) return false;
+    if (statusFilter === "inactive" && product.isActive !== false) return false;
+    if (statusFilter === "home" && (product.isActive === false || product.showOnHome === false)) return false;
+    if (statusFilter === "hidden" && product.showOnHome !== false) return false;
+
     const query = searchQuery.toLowerCase();
     return (
       product.name.toLowerCase().includes(query) ||
@@ -53,6 +59,14 @@ export default function AddProduct() {
       product.description.toLowerCase().includes(query)
     );
   });
+
+  const catalogCounts = {
+    all: products.length,
+    active: products.filter((p) => p.isActive !== false).length,
+    home: products.filter((p) => p.isActive !== false && p.showOnHome !== false).length,
+    hidden: products.filter((p) => p.showOnHome === false).length,
+    inactive: products.filter((p) => p.isActive === false).length,
+  };
 
   const fetchProducts = async () => {
     try {
@@ -518,45 +532,31 @@ export default function AddProduct() {
         <meta name="description" content="Manage product inventory and documentation." />
       </Head>
 
-      <div className="relative flex flex-col items-center bg-white min-h-[90vh]">
-        {/* Header Section */}
-        <section className="w-full max-w-7xl mx-auto px-6 pt-16 pb-8 border-b border-slate-200">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-            <div>
-              <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
-                Catalog <span className="text-gradient">Manager</span>
-              </h1>
-              <p className="text-slate-500 text-sm mt-1">Manage active public directory product listings and attachments</p>
-            </div>
-            
-            <div className="flex items-center gap-3">
-              <button
-                onClick={handleAddClick}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-sm transition-all cursor-pointer text-sm"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Add Product</span>
-              </button>
-              
-              <button
-                onClick={handleLogout}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 font-bold transition-all cursor-pointer text-sm"
-              >
-                <LogOut className="w-4 h-4" />
-                <span>Logout</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Admin Sub-navigation Tabs */}
-          <AdminTabs active="products" />
-        </section>
-
-        {/* Dashboard Grid / Cards */}
-        <section className="w-full max-w-7xl mx-auto px-6 py-12 flex-1 animate-fade-in">
-          {/* Search bar for admin dashboard */}
+      <AdminLayout
+        active="products"
+        title="Catalog Manager"
+        subtitle="Manage active public directory product listings and attachments"
+        badge={
+          <span className="hidden sm:inline-flex px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+            {products.length} Total
+          </span>
+        }
+        counts={{ products: products.length }}
+        onLogout={handleLogout}
+        actions={
+          <button
+            type="button"
+            onClick={handleAddClick}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-xs transition-all cursor-pointer text-xs"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Add Product</span>
+          </button>
+        }
+      >
+        <div className="flex flex-col gap-6">
           {actionError && (
-            <div className="flex items-center justify-between gap-3 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-xs mb-6">
+            <div className="flex items-center justify-between gap-3 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-xs">
               <div className="flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{actionError}</span>
@@ -567,28 +567,55 @@ export default function AddProduct() {
             </div>
           )}
 
-          <div className="max-w-md mb-8 relative">
-            <span className="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none text-slate-400">
-              <Search className="w-4 h-4" />
-            </span>
-            <input
-              type="text"
-              placeholder="Search catalog directory..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 bg-slate-50/50 hover:bg-slate-50 border border-slate-200 hover:border-slate-300 focus:border-blue-600 focus:ring-1 focus:ring-blue-600 rounded-xl text-slate-800 text-xs shadow-sm transition-all focus:outline-none"
-            />
-            {searchQuery && (
-              <button
-                onClick={() => setSearchQuery("")}
-                className="absolute inset-y-0 right-0 flex items-center pr-3 text-[10px] font-semibold text-slate-400 hover:text-slate-600 cursor-pointer"
-              >
-                Clear
-              </button>
-            )}
+          {/* Filter Pills + Search */}
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-2">
+              {[
+                { id: "all", label: `All (${catalogCounts.all})` },
+                { id: "active", label: `Active (${catalogCounts.active})` },
+                { id: "home", label: `On Home (${catalogCounts.home})` },
+                { id: "hidden", label: `Hidden on Home (${catalogCounts.hidden})` },
+                { id: "inactive", label: `Inactive (${catalogCounts.inactive})` },
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setStatusFilter(tab.id)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    statusFilter === tab.id
+                      ? "bg-slate-900 text-white shadow-xs"
+                      : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="w-full lg:w-72 relative">
+              <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-slate-400">
+                <Search className="w-4 h-4" />
+              </span>
+              <input
+                type="text"
+                placeholder="Search catalog directory..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-9 pr-10 py-2 bg-white border border-slate-200 hover:border-slate-300 focus:border-blue-600 focus:ring-1 focus:ring-blue-600 rounded-xl text-slate-800 text-xs shadow-xs transition-all focus:outline-none"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  className="absolute inset-y-0 right-0 flex items-center pr-3 text-[10px] font-semibold text-slate-400 hover:text-slate-600 cursor-pointer"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6">
             {filteredProducts.map((product, i) => (
               <ProductCard
                 key={product.id || product._id}
@@ -603,17 +630,17 @@ export default function AddProduct() {
               />
             ))}
             {products.length === 0 && (
-              <div className="col-span-full py-16 text-center text-slate-400 italic bg-slate-50 border border-dashed border-slate-200 rounded-2xl">
+              <div className="col-span-full py-16 text-center text-slate-400 italic bg-white border border-dashed border-slate-200 rounded-2xl">
                 No products available in catalogue.
               </div>
             )}
             {products.length > 0 && filteredProducts.length === 0 && (
-              <div className="col-span-full py-16 text-center text-slate-400 italic bg-slate-50 border border-dashed border-slate-200 rounded-2xl">
-                No products found matching &quot;{searchQuery}&quot;.
+              <div className="col-span-full py-16 text-center text-slate-400 italic bg-white border border-dashed border-slate-200 rounded-2xl">
+                No products match your current filter.
               </div>
             )}
           </div>
-        </section>
+        </div>
 
         {/* Modal Overlay Form */}
         {isModalOpen && (
@@ -867,7 +894,7 @@ export default function AddProduct() {
             </div>
           </div>
         )}
-      </div>
+      </AdminLayout>
     </>
   );
 }

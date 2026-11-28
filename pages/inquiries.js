@@ -9,11 +9,8 @@ import {
   Calendar,
   Trash2,
   Search,
-  LogOut,
   RefreshCw,
   MessageSquare,
-  Package,
-  LayoutDashboard,
   Inbox,
   User,
   ExternalLink,
@@ -29,7 +26,7 @@ import {
   StickyNote,
 } from "lucide-react";
 import fallbackInquiries from "@/data/inquiries.json";
-import AdminTabs from "@/components/AdminTabs";
+import AdminLayout from "@/components/AdminLayout";
 
 const STATUS_CONFIG = {
   new: {
@@ -364,54 +361,31 @@ ${item.message || "N/A"}`;
         <meta name="description" content="Manage and track customer inquiries, quotation pipeline, and specs." />
       </Head>
 
-      <div className="relative flex flex-col items-center bg-slate-50/50 min-h-screen">
-        {/* Header Section */}
-        <section className="w-full bg-white border-b border-slate-200">
-          <div className="max-w-7xl mx-auto px-6 pt-12 pb-6">
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-              <div>
-                <div className="flex items-center gap-3">
-                  <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
-                    Customer <span className="text-gradient">Inquiries & Leads</span>
-                  </h1>
-                  <span className="px-2.5 py-1 text-xs font-bold rounded-full bg-blue-50 text-blue-700 border border-blue-200">
-                    {inquiries.length} Total
-                  </span>
-                </div>
-                <p className="text-slate-500 text-sm mt-1">
-                  Track RFQ messages, update quotation progress, manage internal remarks, and copy leads
-                </p>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex items-center gap-3">
-                <button
-                  onClick={fetchInquiries}
-                  disabled={loading}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold transition-all cursor-pointer text-sm"
-                  title="Refresh inquiries"
-                >
-                  <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-blue-600" : ""}`} />
-                  <span className="hidden sm:inline">Refresh</span>
-                </button>
-
-                <button
-                  onClick={handleLogout}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-red-200 hover:bg-red-50 text-red-600 font-bold transition-all cursor-pointer text-sm"
-                >
-                  <LogOut className="w-4 h-4" />
-                  <span>Logout</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Admin Sub-navigation Tabs */}
-            <AdminTabs active="inquiries" />
-          </div>
-        </section>
-
-        {/* Content Section */}
-        <section className="w-full max-w-7xl mx-auto px-6 py-8 flex-1">
+      <AdminLayout
+        active="inquiries"
+        title="Inquiries & Leads"
+        subtitle="Track RFQ messages, update quotation progress, and manage follow-up remarks"
+        badge={
+          <span className="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+            {inquiries.length} Total
+          </span>
+        }
+        counts={{ inquiries: inquiries.length }}
+        onLogout={handleLogout}
+        actions={
+          <button
+            type="button"
+            onClick={fetchInquiries}
+            disabled={loading}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold transition-all cursor-pointer text-xs"
+            title="Refresh inquiries"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-blue-600" : ""}`} />
+            <span className="hidden sm:inline">Refresh</span>
+          </button>
+        }
+      >
+        <div>
           {/* Status Pipeline Filter Tabs & Search Bar */}
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
             {/* Status Filter Tabs */}
@@ -979,8 +953,8 @@ ${item.message || "N/A"}`;
               </div>
             </div>
           )}
-        </section>
-      </div>
+        </div>
+      </AdminLayout>
     </>
   );
 }

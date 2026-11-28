@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import Head from "next/head";
 import { useRouter } from "next/router";
-import { CheckCircle, Upload, X, Plus, LogOut, Search, Inbox, Package, LayoutDashboard, FileText, ExternalLink } from "lucide-react";
-import Link from "next/link";
+import { CheckCircle, Upload, X, Plus, LogOut, Search, FileText, ExternalLink } from "lucide-react";
+import AdminTabs from "@/components/AdminTabs";
 import ProductCard from "@/components/ProductCard";
 import fallbackProducts from "@/data/products.json";
 import { getDocumentViewerUrl } from "@/lib/productsClient";
@@ -523,31 +523,7 @@ export default function AddProduct() {
           </div>
 
           {/* Admin Sub-navigation Tabs */}
-          <div className="flex items-center gap-2 mt-8 pt-4 border-t border-slate-100 overflow-x-auto">
-            <Link
-              href="/admin"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
-            >
-              <LayoutDashboard className="w-4 h-4" />
-              <span>Overview</span>
-            </Link>
-
-            <Link
-              href="/add-product"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-blue-600 text-white shadow-sm"
-            >
-              <Package className="w-4 h-4" />
-              <span>Catalog Products</span>
-            </Link>
-
-            <Link
-              href="/inquiries"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
-            >
-              <Inbox className="w-4 h-4" />
-              <span>Inquiries & Emails</span>
-            </Link>
-          </div>
+          <AdminTabs active="products" />
         </section>
 
         {/* Dashboard Grid / Cards */}

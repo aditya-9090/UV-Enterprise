@@ -2,10 +2,13 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import { Phone } from "lucide-react";
 import { motion } from "framer-motion";
+import { useSiteSettings } from "@/lib/siteSettingsContext";
+import { toTelHref, toWhatsAppHref } from "@/lib/defaultSiteSettings";
 
 export default function FloatingContact() {
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
+  const { settings } = useSiteSettings();
 
   useEffect(() => {
     setMounted(true);
@@ -14,14 +17,14 @@ export default function FloatingContact() {
   if (!mounted) return null;
 
   // Exclude rendering on admin dashboard and login pages
-  const isExcludedPage = ["/admin", "/add-product"].includes(router.pathname);
+  const isExcludedPage = ["/admin", "/add-product", "/inquiries", "/site-settings"].includes(router.pathname);
   if (isExcludedPage) return null;
 
   return (
     <div className="fixed bottom-6 right-6 z-50 flex flex-col gap-3.5 print:hidden">
       {/* Phone Call Button */}
       <motion.a
-        href="tel:+919850043782"
+        href={toTelHref(settings.callPhone)}
         initial={{ scale: 0, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ type: "spring", stiffness: 260, damping: 20, delay: 0.1 }}
@@ -38,7 +41,7 @@ export default function FloatingContact() {
 
       {/* WhatsApp Button */}
       <motion.a
-        href="https://wa.me/919850043782?text=Hi%20UV%20Enterprise,%20I'm%20visiting%20your%20website%20and%20would%20like%20to%20inquire%20about%20transformer%20components."
+        href={toWhatsAppHref(settings.whatsappNumber, settings.whatsappMessage)}
         target="_blank"
         rel="noopener noreferrer"
         initial={{ scale: 0, opacity: 0 }}

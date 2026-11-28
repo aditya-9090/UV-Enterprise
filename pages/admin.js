@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import fallbackProducts from "@/data/products.json";
 import fallbackInquiries from "@/data/inquiries.json";
+import AdminTabs from "@/components/AdminTabs";
 
 export default function AdminPortal() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -321,31 +322,7 @@ ${inq.message || "N/A"}`;
               </div>
 
               {/* Sub-Navigation Tabs */}
-              <div className="flex items-center gap-2 mt-8 pt-4 border-t border-slate-100 overflow-x-auto">
-                <Link
-                  href="/admin"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-blue-600 text-white shadow-sm"
-                >
-                  <LayoutDashboard className="w-4 h-4" />
-                  <span>Overview</span>
-                </Link>
-
-                <Link
-                  href="/add-product"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
-                >
-                  <Package className="w-4 h-4" />
-                  <span>Catalog Products ({productCount})</span>
-                </Link>
-
-                <Link
-                  href="/inquiries"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
-                >
-                  <Inbox className="w-4 h-4" />
-                  <span>Inquiries & Emails ({inquiryCount})</span>
-                </Link>
-              </div>
+              <AdminTabs active="overview" productCount={productCount} inquiryCount={inquiryCount} />
             </div>
           </section>
 

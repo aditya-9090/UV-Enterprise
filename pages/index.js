@@ -7,9 +7,11 @@ import AmbientGlow from "@/components/AmbientGlow";
 import ProductCard from "@/components/ProductCard";
 import RFQSection from "@/components/RFQSection";
 import TechTicker from "@/components/TechTicker";
-import { fetchProductsWithFallback } from "@/lib/productsClient";
+import { fetchProductsWithFallback, getDocumentViewerUrl } from "@/lib/productsClient";
+import { useSiteSettings } from "@/lib/siteSettingsContext";
 
 export default function Home() {
+  const { settings } = useSiteSettings();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -154,21 +156,33 @@ export default function Home() {
                 <span>Contact Us</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </Link>
-              <a
-                href="#"
-                onClick={(e) => {
-                  e.preventDefault();
-                  // Trigger dummy download in browser
-                  const link = document.createElement("a");
-                  link.href = "data:application/pdf;base64,JVBERi0xLjQKJSDi48ckNTQgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDIgMCBSCj4+CmVuZG9iagoyIDAgb2JqCjw8Ci9UeXBlIC9QYWdlcwovS2lkcyBbIDMgMCBSIF0KL0NvdW50IDEKPj4KZW5kb2JqCjMgMCBvYmoKPDwKL1R5cGUgL1BhZ2UKL1BhcmVudCAyIDAgUgovTWVkaWFCb3ggWyAwIDAgNTk1IDg0MiBdCi9SZXNvdXJjZXMgPDwKL0ZvbnQgPDwKL0YxIDQgMCBSCj4+Cj4+Ci9Db250ZW50cyA1IDAgUgo+PgplbmRvYmoKNCAwIG9iago8PAovVHlwZSAvRm9udAovU3VidHlwZSAvVHlwZTEKL0Jhc2VGb250IC9IZWx2ZXRpY2EtQm9sZAo+PgplbmRvYmoKNSUgRG9jdW1lbnQgQ29udGVudAo1IDAgb2JqCjw8Ci9MZW5ndGggNzMKPj4Kc3RyZWFtCkJUCi9GMSAyNCBUZgoxMCAwIDAgMTAgNTAgNzAwIFRkCihVViBFbnRlcnByaXNlIFByb2R1Y3QgQ2F0YWxvZyBCcm9jaHVyZSkgVGoKRVQKZW5kc3RyZWFtCmVuZG9iagp4cmVmCjAgNgowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMTUgMDAwMDAgbiAKMDAwMDAwMDA2OCAwMDAwMCBuIAowMDAwMDAwMTIxIDAwMDAwIGYgCjAwMDAwMDAyNjIgMDAwMDAgbiAKMDAwMDAwMDMyNSAwMDAwMCBuIAp0cmFpbGVyCjw8Ci9TaXplIDYKL1Jvb3QgMSAwIFIKPj4Kc3RhcnR4cmVmCjQ0OQolJUVPRgo=";
-                  link.download = "UV_Enterprise_Product_Brochure.pdf";
-                  link.click();
-                }}
-                className="group inline-flex items-center gap-2 px-8 py-3.5 rounded-full text-base font-semibold border border-slate-700 hover:border-slate-500 hover:bg-slate-800 text-white shadow-sm hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 cursor-pointer"
-              >
-                <Download className="w-4 h-4 text-slate-400 group-hover:text-white group-hover:scale-110 transition-all" />
-                <span>Download Brochure</span>
-              </a>
+              {settings.brochureUrl ? (
+                <a
+                  href={getDocumentViewerUrl(settings.brochureUrl, settings.brochureName || "UV_Enterprise_Brochure.pdf")}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex items-center gap-2 px-8 py-3.5 rounded-full text-base font-semibold border border-slate-700 hover:border-slate-500 hover:bg-slate-800 text-white shadow-sm hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 cursor-pointer"
+                >
+                  <Download className="w-4 h-4 text-slate-400 group-hover:text-white group-hover:scale-110 transition-all" />
+                  <span>Download Brochure</span>
+                </a>
+              ) : (
+                <a
+                  href="#"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    // Fallback sample brochure when no custom brochure PDF is uploaded in Site Settings
+                    const link = document.createElement("a");
+                    link.href = "data:application/pdf;base64,JVBERi0xLjQKJSDi48ckNTQgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDIgMCBSCj4+CmVuZG9iagoyIDAgb2JqCjw8Ci9UeXBlIC9QYWdlcwovS2lkcyBbIDMgMCBSIF0KL0NvdW50IDEKPj4KZW5kb2JqCjMgMCBvYmoKPDwKL1R5cGUgL1BhZ2UKL1BhcmVudCAyIDAgUgovTWVkaWFCb3ggWyAwIDAgNTk1IDg0MiBdCi9SZXNvdXJjZXMgPDwKL0ZvbnQgPDwKL0YxIDQgMCBSCj4+Cj4+Ci9Db250ZW50cyA1IDAgUgo+PgplbmRvYmoKNCAwIG9iago8PAovVHlwZSAvRm9udAovU3VidHlwZSAvVHlwZTEKL0Jhc2VGb250IC9IZWx2ZXRpY2EtQm9sZAo+PgplbmRvYmoKNSUgRG9jdW1lbnQgQ29udGVudAo1IDAgb2JqCjw8Ci9MZW5ndGggNzMKPj4Kc3RyZWFtCkJUCi9GMSAyNCBUZgoxMCAwIDAgMTAgNTAgNzAwIFRkCihVViBFbnRlcnByaXNlIFByb2R1Y3QgQ2F0YWxvZyBCcm9jaHVyZSkgVGoKRVQKZW5kc3RyZWFtCmVuZG9iagp4cmVmCjAgNgowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMTUgMDAwMDAgbiAKMDAwMDAwMDA2OCAwMDAwMCBuIAowMDAwMDAwMTIxIDAwMDAwIGYgCjAwMDAwMDAyNjIgMDAwMDAgbiAKMDAwMDAwMDMyNSAwMDAwMCBuIAp0cmFpbGVyCjw8Ci9TaXplIDYKL1Jvb3QgMSAwIFIKPj4Kc3RhcnR4cmVmCjQ0OQolJUVPRgo=";
+                    link.download = "UV_Enterprise_Product_Brochure.pdf";
+                    link.click();
+                  }}
+                  className="group inline-flex items-center gap-2 px-8 py-3.5 rounded-full text-base font-semibold border border-slate-700 hover:border-slate-500 hover:bg-slate-800 text-white shadow-sm hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 cursor-pointer"
+                >
+                  <Download className="w-4 h-4 text-slate-400 group-hover:text-white group-hover:scale-110 transition-all" />
+                  <span>Download Brochure</span>
+                </a>
+              )}
             </motion.div>
           </div>
         </section>

@@ -4,30 +4,12 @@ import { motion } from "framer-motion";
 import AmbientGlow from "@/components/AmbientGlow";
 import PageHero from "@/components/PageHero";
 import TechTicker from "@/components/TechTicker";
-
-const testimonials = [
-  {
-    quote: "UV Enterprise has been our go-to bobbin manufacturer for the last 6 years. Their dimensional accuracy on multi-pin terminal bobbins is absolute.",
-    author: "Karan Sharma",
-    role: "Production Lead at Servotronics India",
-  },
-  {
-    quote: "The Mn-Zn ferrite cores we source from UV Enterprise meet consistent permeability specs across batches, drastically reducing stabilizer failures.",
-    author: "Dr. Anil Menon",
-    role: "Engineering Director, Power Solutions Division",
-  },
-  {
-    quote: "Amit and Rajesh's team helped us design a custom 16-pin transformer bobbin. Tooling took just 3 weeks and has been running smoothly ever since.",
-    author: "Ritu Goel",
-    role: "Proprietor at Indo-Coils Electricals",
-  },
-];
-
-const partnerLogos = [
-  "V-Guard", "Luminous", "Havells", "Bajaj Electricals", "Microtek", "Exide",
-];
+import { useSiteSettings } from "@/lib/siteSettingsContext";
 
 export default function Clients() {
+  const { settings } = useSiteSettings();
+  const partnerLogos = settings.partnerLogos || [];
+  const testimonials = settings.testimonials || [];
   return (
     <>
       <Head>

@@ -1,11 +1,14 @@
 import Link from "next/link";
 import { Cpu, Linkedin, Twitter, Mail, Phone, MapPin } from "lucide-react";
 import { usePathname } from "next/navigation";
+import { useSiteSettings } from "@/lib/siteSettingsContext";
+import { toTelHref } from "@/lib/defaultSiteSettings";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
   const pathname = usePathname();
   const isContactPage = pathname === "/contact";
+  const { settings } = useSiteSettings();
 
   const companyLinks = [
     { name: "About Us", href: "/about" },
@@ -32,24 +35,28 @@ export default function Footer() {
             ISO 9001:2015 certified manufacturer and trade partner of custom plastic bobbins, CRGO lamination steel sheets, and ferrite magnetic cores.
           </p>
           
-          {!isContactPage && (
+          {!isContactPage && (settings.linkedinUrl || settings.twitterUrl) && (
             <div className="flex items-center gap-3 mt-1">
-              <a
-                href="https://linkedin.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-8 h-8 rounded-full bg-white border border-slate-300 flex items-center justify-center text-slate-500 hover:text-blue-600 hover:border-blue-600 transition-all"
-              >
-                <Linkedin className="w-3.5 h-3.5" />
-              </a>
-              <a
-                href="https://twitter.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-8 h-8 rounded-full bg-white border border-slate-300 flex items-center justify-center text-slate-500 hover:text-blue-600 hover:border-blue-600 transition-all"
-              >
-                <Twitter className="w-3.5 h-3.5" />
-              </a>
+              {settings.linkedinUrl && (
+                <a
+                  href={settings.linkedinUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-8 h-8 rounded-full bg-white border border-slate-300 flex items-center justify-center text-slate-500 hover:text-blue-600 hover:border-blue-600 transition-all"
+                >
+                  <Linkedin className="w-3.5 h-3.5" />
+                </a>
+              )}
+              {settings.twitterUrl && (
+                <a
+                  href={settings.twitterUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-8 h-8 rounded-full bg-white border border-slate-300 flex items-center justify-center text-slate-500 hover:text-blue-600 hover:border-blue-600 transition-all"
+                >
+                  <Twitter className="w-3.5 h-3.5" />
+                </a>
+              )}
             </div>
           )}
         </div>
@@ -81,17 +88,19 @@ export default function Footer() {
           <ul className="flex flex-col gap-3">
             <li className="flex items-start gap-2.5 text-sm text-slate-600">
               <MapPin className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
-              <span>Plot No. X-82, MIDC Waluj, Chhatrapati Sambhajinagar, MH 431136</span>
+              <span>{settings.address}</span>
             </li>
             <li className="flex items-center gap-2.5 text-sm text-slate-600">
               <Phone className="w-4 h-4 text-blue-600 shrink-0" />
-              <a href="tel:+919850043782" className="hover:text-blue-600 transition-colors">
-                +91 98500 43782
+              <a href={toTelHref(settings.callPhone)} className="hover:text-blue-600 transition-colors">
+                {settings.callPhone}
               </a>
             </li>
             <li className="flex items-center gap-2.5 text-sm text-slate-600">
               <Mail className="w-4 h-4 text-blue-600 shrink-0" />
-              <span>sales@uventerprise.co.in</span>
+              <a href={`mailto:${settings.emailPrimary}`} className="hover:text-blue-600 transition-colors">
+                {settings.emailPrimary}
+              </a>
             </li>
           </ul>
         </div>

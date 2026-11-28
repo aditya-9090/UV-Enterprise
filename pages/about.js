@@ -4,8 +4,12 @@ import { motion } from "framer-motion";
 import AmbientGlow from "@/components/AmbientGlow";
 import PageHero from "@/components/PageHero";
 import TechTicker from "@/components/TechTicker";
+import { useSiteSettings } from "@/lib/siteSettingsContext";
 
 export default function About() {
+  const { settings } = useSiteSettings();
+  const leadership = settings.leadership || [];
+  const aboutStory = settings.aboutStory || [];
   const values = [
     {
       icon: <Award className="w-6 h-6 text-blue-600" />,
@@ -26,21 +30,6 @@ export default function About() {
       icon: <Milestone className="w-6 h-6 text-blue-600" />,
       title: "Agile Production & Trading",
       description: "We buffer structural safety stock for core customers, shielding electrical OEMs from volatile raw material cycles.",
-    },
-  ];
-
-  const leadership = [
-    {
-      name: "Rajesh Patel",
-      role: "Founder & Managing Director",
-      bio: "Over 25 years of distribution experience in the Indian electrical component sector. Rajesh oversees corporate strategy and partner supply networks.",
-      initials: "RP",
-    },
-    {
-      name: "Amit Patel",
-      role: "Head of Tooling & Production",
-      bio: "Tool design specialist and engineer. Amit runs our mold designing studio and plastic injection machinery lines in Chhatrapati Sambhajinagar.",
-      initials: "AP",
     },
   ];
 
@@ -78,12 +67,11 @@ export default function About() {
               <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
                 Our Growth Story
               </h2>
-              <p className="text-slate-600 leading-relaxed text-sm">
-                Established in 2008 in Chhatrapati Sambhajinagar, Maharashtra, UV Enterprise started as a trade partner for local winding shops, distributing copper wire and polyester insulation sheets. Recognizing a persistent shortage of quality plastic bobbins in exact specifications, we established our own precision plastic injection molding facility in 2014.
-              </p>
-              <p className="text-slate-600 leading-relaxed text-sm">
-                Today, we serve transformer OEMs, SMPS manufacturers, and electrical repair units across India. By offering both in-house manufacturing for custom plastic bobbins and robust trading divisions for CRGO laminations, toroids, and ferrite cores, we serve as a one-stop-shop for coil-winding manufacturers.
-              </p>
+              {aboutStory.map((paragraph, idx) => (
+                <p key={idx} className="text-slate-600 leading-relaxed text-sm">
+                  {paragraph}
+                </p>
+              ))}
             </motion.div>
             <motion.div 
               initial={{ opacity: 0, x: 30 }}
@@ -94,10 +82,10 @@ export default function About() {
             >
               <h3 className="text-xl font-bold text-slate-900">Our Vision</h3>
               <blockquote className="border-l-4 border-blue-600 pl-4 italic text-slate-700 text-sm leading-relaxed">
-                "To be India's premier component partner for power magnetics, known for providing outstanding structural tolerance, high temperature-resistant bobbins, and dependable trade distribution."
+                &ldquo;{settings.aboutVisionQuote}&rdquo;
               </blockquote>
               <p className="text-xs text-slate-500">
-                — Rajesh Patel, Managing Director
+                — {settings.aboutVisionAuthor}
               </p>
             </motion.div>
           </div>

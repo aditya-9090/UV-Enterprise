@@ -5,28 +5,32 @@ import AmbientGlow from "@/components/AmbientGlow";
 import PageHero from "@/components/PageHero";
 import RFQSection from "@/components/RFQSection";
 import TechTicker from "@/components/TechTicker";
+import { useSiteSettings } from "@/lib/siteSettingsContext";
 
 export default function Contact() {
+  const { settings } = useSiteSettings();
+  const emailLines = [settings.emailPrimary, settings.emailSecondary].filter(Boolean);
+
   const contactItems = [
     {
       icon: <MapPin className="w-5 h-5 text-blue-600" />,
       title: "Office Location & Address",
-      lines: ["Plot No. X-82, MIDC Waluj, Industrial Area,", "Chhatrapati Sambhajinagar, Maharashtra 431136, India"],
+      lines: [settings.address],
     },
     {
       icon: <Phone className="w-4 h-4 text-blue-600" />,
       title: "Phone Number",
-      lines: ["Mobile: +91 98500 43782"],
+      lines: [`Mobile: ${settings.callPhone}`],
     },
     {
       icon: <Mail className="w-4 h-4 text-blue-600" />,
       title: "Email Address",
-      lines: ["sales@uventerprise.co.in", "info@uventerprise.co.in"],
+      lines: emailLines,
     },
     {
       icon: <MessageSquare className="w-4 h-4 text-blue-600" />,
       title: "WhatsApp Chat",
-      lines: ["WhatsApp: +91 98500 43782"],
+      lines: [`WhatsApp: ${settings.whatsappNumber}`],
     },
   ];
 

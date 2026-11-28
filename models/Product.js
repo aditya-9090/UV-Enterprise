@@ -42,6 +42,10 @@ const ProductSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    showOnHome: {
+      type: Boolean,
+      default: true,
+    },
   },
   {
     timestamps: true,

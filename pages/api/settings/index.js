@@ -11,7 +11,7 @@ export const config = {
   },
 };
 
-const JSON_ARRAY_FIELDS = ["partnerLogos", "testimonials", "aboutStory", "leadership"];
+const JSON_ARRAY_FIELDS = ["partnerLogos", "testimonials", "aboutStory", "leadership", "homeStats", "tickerItems"];
 const STRING_FIELDS = [
   "callPhone",
   "whatsappNumber",
@@ -21,6 +21,8 @@ const STRING_FIELDS = [
   "address",
   "linkedinUrl",
   "twitterUrl",
+  "googleMapsUrl",
+  "googleMapsEmbedUrl",
   "aboutVisionQuote",
   "aboutVisionAuthor",
 ];

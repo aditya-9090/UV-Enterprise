@@ -14,6 +14,7 @@ import {
   Phone,
   Users,
   Building2,
+  BarChart3,
 } from "lucide-react";
 import AdminTabs from "@/components/AdminTabs";
 import { DEFAULT_SITE_SETTINGS, mergeSiteSettings } from "@/lib/defaultSiteSettings";
@@ -37,6 +38,7 @@ export default function SiteSettingsPage() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [form, setForm] = useState(DEFAULT_SITE_SETTINGS);
   const [newLogoName, setNewLogoName] = useState("");
+  const [newTickerItem, setNewTickerItem] = useState("");
   const [brochureFile, setBrochureFile] = useState(null);
   const [brochurePreviewUrl, setBrochurePreviewUrl] = useState("");
   const [removeBrochure, setRemoveBrochure] = useState(false);
@@ -120,6 +122,16 @@ export default function SiteSettingsPage() {
     setNewLogoName("");
   };
 
+  const handleAddTickerItem = () => {
+    const trimmed = newTickerItem.trim();
+    if (!trimmed) return;
+    setForm((prev) => ({
+      ...prev,
+      tickerItems: [...(prev.tickerItems || []), trimmed.toUpperCase()],
+    }));
+    setNewTickerItem("");
+  };
+
   const handleSave = async (e) => {
     e.preventDefault();
     setSaving(true);
@@ -140,6 +152,8 @@ export default function SiteSettingsPage() {
 
       const cleanedStory = (form.aboutStory || []).map((p) => p.trim()).filter(Boolean);
       const cleanedLogos = (form.partnerLogos || []).map((l) => l.trim()).filter(Boolean);
+      const cleanedStats = (form.homeStats || []).filter((s) => s.value.trim() && s.label.trim());
+      const cleanedTicker = (form.tickerItems || []).map((t) => t.trim()).filter(Boolean);
 
       const normalizedPayload = {
         ...form,
@@ -147,6 +161,8 @@ export default function SiteSettingsPage() {
         testimonials: cleanedTestimonials,
         aboutStory: cleanedStory.length > 0 ? cleanedStory : DEFAULT_SITE_SETTINGS.aboutStory,
         leadership: cleanedLeadership,
+        homeStats: cleanedStats.length > 0 ? cleanedStats : DEFAULT_SITE_SETTINGS.homeStats,
+        tickerItems: cleanedTicker.length > 0 ? cleanedTicker : DEFAULT_SITE_SETTINGS.tickerItems,
       };
 
       let res;
@@ -161,12 +177,16 @@ export default function SiteSettingsPage() {
         fd.append("address", normalizedPayload.address);
         fd.append("linkedinUrl", normalizedPayload.linkedinUrl);
         fd.append("twitterUrl", normalizedPayload.twitterUrl);
+        fd.append("googleMapsUrl", normalizedPayload.googleMapsUrl);
+        fd.append("googleMapsEmbedUrl", normalizedPayload.googleMapsEmbedUrl);
         fd.append("aboutVisionQuote", normalizedPayload.aboutVisionQuote);
         fd.append("aboutVisionAuthor", normalizedPayload.aboutVisionAuthor);
         fd.append("partnerLogos", JSON.stringify(normalizedPayload.partnerLogos));
         fd.append("testimonials", JSON.stringify(normalizedPayload.testimonials));
         fd.append("aboutStory", JSON.stringify(normalizedPayload.aboutStory));
         fd.append("leadership", JSON.stringify(normalizedPayload.leadership));
+        fd.append("homeStats", JSON.stringify(normalizedPayload.homeStats));
+        fd.append("tickerItems", JSON.stringify(normalizedPayload.tickerItems));
         res = await fetch("/api/settings", { method: "PUT", body: fd });
       } else {
         res = await fetch("/api/settings", {
@@ -456,6 +476,34 @@ export default function SiteSettingsPage() {
                     className="form-input resize-none"
                     required
                   />
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1.5">
+                      Google Maps Directions Link (Optional)
+                    </label>
+                    <input
+                      type="url"
+                      value={form.googleMapsUrl}
+                      onChange={(e) => setForm((p) => ({ ...p, googleMapsUrl: e.target.value }))}
+                      placeholder="https://maps.app.goo.gl/... (auto-generated from address if empty)"
+                      className="form-input text-xs"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1.5">
+                      Google Maps Embed URL or &lt;iframe&gt; (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={form.googleMapsEmbedUrl}
+                      onChange={(e) => setForm((p) => ({ ...p, googleMapsEmbedUrl: e.target.value }))}
+                      placeholder="Paste Google Maps embed URL or <iframe> (auto-uses address if empty)"
+                      className="form-input text-xs"
+                    />
+                  </div>
                 </div>
               </div>
 
@@ -758,6 +806,148 @@ export default function SiteSettingsPage() {
                       />
                     </div>
                   ))}
+                </div>
+              </div>
+
+              {/* 5. Home Stats & Tech Ticker */}
+              <div className="bg-white rounded-2xl border border-slate-200 p-6 md:p-8 shadow-xs flex flex-col gap-6">
+                <div className="flex items-center gap-2.5 border-b border-slate-100 pb-4">
+                  <BarChart3 className="w-5 h-5 text-blue-600" />
+                  <div>
+                    <h2 className="text-lg font-bold text-slate-900">Home Page Stats & Tech Ticker</h2>
+                    <p className="text-xs text-slate-500">
+                      Update the 4 highlight numbers on the home page and the scrolling certification/component ticker
+                    </p>
+                  </div>
+                </div>
+
+                {/* Home Stats */}
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                      Highlight Stat Cards
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setForm((p) => ({
+                          ...p,
+                          homeStats: [...(p.homeStats || []), { value: "", label: "" }],
+                        }))
+                      }
+                      className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:underline cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Add Stat</span>
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {(form.homeStats || []).map((stat, idx) => (
+                      <div
+                        key={idx}
+                        className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-col sm:flex-row sm:items-center gap-2"
+                      >
+                        <div className="w-full sm:w-28 shrink-0">
+                          <input
+                            type="text"
+                            placeholder="Value (e.g. 15+)"
+                            value={stat.value}
+                            onChange={(e) =>
+                              setForm((p) => ({
+                                ...p,
+                                homeStats: p.homeStats.map((s, i) =>
+                                  i === idx ? { ...s, value: e.target.value } : s
+                                ),
+                              }))
+                            }
+                            className="form-input text-xs font-bold"
+                          />
+                        </div>
+                        <div className="flex items-center gap-2 flex-1 min-w-0">
+                          <input
+                            type="text"
+                            placeholder="Label (e.g. Years of Trust)"
+                            value={stat.label}
+                            onChange={(e) =>
+                              setForm((p) => ({
+                                ...p,
+                                homeStats: p.homeStats.map((s, i) =>
+                                  i === idx ? { ...s, label: e.target.value } : s
+                                ),
+                              }))
+                            }
+                            className="form-input text-xs"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setForm((p) => ({
+                                ...p,
+                                homeStats: p.homeStats.filter((_, i) => i !== idx),
+                              }))
+                            }
+                            className="p-1.5 text-slate-400 hover:text-red-600 cursor-pointer shrink-0"
+                            title="Remove stat"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Tech Ticker Items */}
+                <div>
+                  <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-2">
+                    Scrolling Tech Ticker Items
+                  </label>
+                  <div className="flex flex-wrap gap-2 mb-3">
+                    {(form.tickerItems || []).map((item, idx) => (
+                      <span
+                        key={idx}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-200 text-xs font-bold text-blue-800"
+                      >
+                        <span>{item}</span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setForm((p) => ({
+                              ...p,
+                              tickerItems: p.tickerItems.filter((_, i) => i !== idx),
+                            }))
+                          }
+                          className="text-blue-400 hover:text-red-600 cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                  <div className="flex gap-2 max-w-md">
+                    <input
+                      type="text"
+                      value={newTickerItem}
+                      onChange={(e) => setNewTickerItem(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          handleAddTickerItem();
+                        }
+                      }}
+                      placeholder="Add certification or product highlight..."
+                      className="form-input py-2 text-xs"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleAddTickerItem}
+                      className="inline-flex items-center gap-1 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 cursor-pointer shrink-0"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Add</span>
+                    </button>
+                  </div>
                 </div>
               </div>
 

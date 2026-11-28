@@ -21,6 +21,9 @@ export default function AddProduct() {
     imageName: "",
     pdf1Name: "",
     pdf2Name: "",
+    pdf1Label: "Technical Datasheet",
+    pdf2Label: "Specification Drawing",
+    showOnHome: true,
   });
   
   const [files, setFiles] = useState({
@@ -239,6 +242,9 @@ export default function AddProduct() {
       imageName: product.imageUrl || product.image ? "Existing Asset (Will preserve if not replaced)" : "",
       pdf1Name: product.pdf1Name || (product.pdf1 && !product.pdf1.startsWith("http") ? product.pdf1 : "Existing Datasheet"),
       pdf2Name: product.pdf2Name || (product.pdf2 && !product.pdf2.startsWith("http") ? product.pdf2 : "Existing Specification"),
+      pdf1Label: product.pdf1Name || "Technical Datasheet",
+      pdf2Label: product.pdf2Name || "Specification Drawing",
+      showOnHome: product.showOnHome !== false,
     });
     setFiles({
       image: null,
@@ -259,6 +265,9 @@ export default function AddProduct() {
       imageName: "",
       pdf1Name: "",
       pdf2Name: "",
+      pdf1Label: "Technical Datasheet",
+      pdf2Label: "Specification Drawing",
+      showOnHome: true,
     });
     setFiles({
       image: null,
@@ -281,6 +290,9 @@ export default function AddProduct() {
         const payload = new FormData();
         payload.append("name", formData.name);
         payload.append("description", formData.description);
+        payload.append("pdf1Name", formData.pdf1Label.trim() || formData.pdf1Name || "Technical Datasheet");
+        payload.append("pdf2Name", formData.pdf2Label.trim() || formData.pdf2Name || "Specification Drawing");
+        payload.append("showOnHome", String(formData.showOnHome));
         if (formData.tagline) payload.append("tagline", formData.tagline);
 
         if (files.image) payload.append("image", files.image);
@@ -312,23 +324,17 @@ export default function AddProduct() {
         let imageUrl = editingProduct ? editingProduct.imageUrl || editingProduct.image : "";
         let pdf1Url = editingProduct ? editingProduct.pdf1Url || editingProduct.pdf1 : "";
         let pdf2Url = editingProduct ? editingProduct.pdf2Url || editingProduct.pdf2 : "";
-        let pdf1Name = editingProduct
-          ? editingProduct.pdf1Name || (typeof editingProduct.pdf1 === "string" && !editingProduct.pdf1.startsWith("http") ? editingProduct.pdf1 : "Datasheet")
-          : "Datasheet";
-        let pdf2Name = editingProduct
-          ? editingProduct.pdf2Name || (typeof editingProduct.pdf2 === "string" && !editingProduct.pdf2.startsWith("http") ? editingProduct.pdf2 : "Specification")
-          : "Specification";
+        let pdf1Name = formData.pdf1Label.trim() || "Technical Datasheet";
+        let pdf2Name = formData.pdf2Label.trim() || "Specification Drawing";
 
         if (files.image) {
           imageUrl = await readAsDataURL(files.image);
         }
         if (files.pdf1) {
           pdf1Url = await readAsDataURL(files.pdf1);
-          pdf1Name = formData.pdf1Name || "Technical Datasheet";
         }
         if (files.pdf2) {
           pdf2Url = await readAsDataURL(files.pdf2);
-          pdf2Name = formData.pdf2Name || "Specification Drawing";
         }
 
         const stored = localStorage.getItem("uv_custom_products");
@@ -348,6 +354,7 @@ export default function AddProduct() {
                 pdf2Name,
                 pdf1: pdf1Url || p.pdf1,
                 pdf2: pdf2Url || p.pdf2,
+                showOnHome: formData.showOnHome,
               };
             }
             return p;
@@ -365,6 +372,7 @@ export default function AddProduct() {
             pdf2Name,
             pdf1: pdf1Url || "Technical Datasheet",
             pdf2: pdf2Url || "Specification Drawing",
+            showOnHome: formData.showOnHome,
             iconType: "custom",
             isSystem: false,
           };
@@ -382,6 +390,9 @@ export default function AddProduct() {
         imageName: "",
         pdf1Name: "",
         pdf2Name: "",
+        pdf1Label: "Technical Datasheet",
+        pdf2Label: "Specification Drawing",
+        showOnHome: true,
       });
       setFiles({
         image: null,
@@ -437,21 +448,19 @@ export default function AddProduct() {
     }
   };
 
-  const handleToggleActive = async (product) => {
+  const toggleProductFlag = async (product, field) => {
     const prodId = product._id || product.id;
-    const newStatus = product.isActive === false ? true : false;
+    const newStatus = product[field] === false ? true : false;
 
-    // Optimistically update list
     const updatedList = products.map((p) => {
       if ((p._id || p.id) === prodId) {
-        return { ...p, isActive: newStatus };
+        return { ...p, [field]: newStatus };
       }
       return p;
     });
     setProducts(updatedList);
     localStorage.setItem("uv_custom_products", JSON.stringify(updatedList));
 
-    // Update via backend API if not demo
     if (
       prodId &&
       !prodId.startsWith("custom-") &&
@@ -464,13 +473,16 @@ export default function AddProduct() {
         await fetch(`/api/products/${prodId}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ isActive: newStatus }),
+          body: JSON.stringify({ [field]: newStatus }),
         });
       } catch (err) {
-        console.warn("API status update failed, kept in local storage:", err);
+        console.warn(`API ${field} update failed, kept in local storage:`, err);
       }
     }
   };
+
+  const handleToggleActive = (product) => toggleProductFlag(product, "isActive");
+  const handleToggleHome = (product) => toggleProductFlag(product, "showOnHome");
 
   const handleLogout = () => {
     sessionStorage.removeItem("admin_auth");
@@ -560,6 +572,7 @@ export default function AddProduct() {
                 onEdit={handleEditClick}
                 onDelete={handleDelete}
                 onToggleActive={handleToggleActive}
+                onToggleHome={handleToggleHome}
                 isDeleting={isDeleting === (product.id || product._id)}
               />
             ))}
@@ -648,23 +661,43 @@ export default function AddProduct() {
                   )}
                 </div>
 
-                {/* PDF 1 & PDF 2 Upload */}
+                {/* PDF 1 & PDF 2 Upload + Display Labels */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   {[
-                    { key: "pdf1", inputId: "pdf1File", label: "Technical Datasheet (PDF)" },
-                    { key: "pdf2", inputId: "pdf2File", label: "Operations / Drawings (PDF)" },
-                  ].map(({ key, inputId, label }) => {
+                    {
+                      key: "pdf1",
+                      inputId: "pdf1File",
+                      label: "Technical Datasheet (PDF)",
+                      labelPlaceholder: "e.g. Technical Datasheet",
+                    },
+                    {
+                      key: "pdf2",
+                      inputId: "pdf2File",
+                      label: "Operations / Drawings (PDF)",
+                      labelPlaceholder: "e.g. Dimension Drawing",
+                    },
+                  ].map(({ key, inputId, label, labelPlaceholder }) => {
                     const selectedFile = files[key];
                     const fileName = formData[`${key}Name`];
+                    const displayLabel = formData[`${key}Label`] ?? "";
                     const fileUrl = pdfUrls[key];
                     const isOversize = selectedFile && selectedFile.size > MAX_FILE_SIZE;
 
                     return (
-                      <div key={key} className="flex flex-col gap-1.5">
+                      <div key={key} className="flex flex-col gap-2">
                         <label htmlFor={inputId} className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
                           <Upload className="w-3.5 h-3.5 text-blue-600" />
                           <span>{label}</span>
                         </label>
+                        <input
+                          type="text"
+                          value={displayLabel}
+                          onChange={(e) =>
+                            setFormData((prev) => ({ ...prev, [`${key}Label`]: e.target.value }))
+                          }
+                          placeholder={labelPlaceholder}
+                          className="form-input py-2 text-xs"
+                        />
                         <input
                           type="file"
                           id={inputId}
@@ -738,6 +771,24 @@ export default function AddProduct() {
                     className="form-input resize-none"
                   />
                 </div>
+
+                {/* Show on Home Page Toggle */}
+                <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 cursor-pointer">
+                  <div>
+                    <span className="text-xs font-bold text-slate-800 block">Show on Home Page</span>
+                    <span className="text-[11px] text-slate-500">
+                      Feature this product on the Home Page portfolio (otherwise shown only on /products)
+                    </span>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={formData.showOnHome !== false}
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, showOnHome: e.target.checked }))
+                    }
+                    className="w-4 h-4 accent-blue-600 rounded cursor-pointer shrink-0"
+                  />
+                </label>
 
                 <div className="flex items-center justify-end gap-3 mt-4 pt-4 border-t border-slate-100">
                   <button

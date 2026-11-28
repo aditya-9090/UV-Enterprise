@@ -1,15 +1,13 @@
 import { motion } from "framer-motion";
+import { useSiteSettings } from "@/lib/siteSettingsContext";
+import { DEFAULT_SITE_SETTINGS } from "@/lib/defaultSiteSettings";
 
 export default function TechTicker() {
-  const capabilities = [
-    "ISO 9001:2015 CERTIFIED",
-    "CRGO LAMINATION STEEL SHEETS",
-    "CUSTOM PLASTIC BOBBINS",
-    "FERRITE MAGNETIC CORES",
-    "COPPER COIL WINDINGS",
-    "MEDIUM VOLTAGE CONTACTORS",
-    "HIGH VOLTAGE TRANSFORMER BUSHINGS"
-  ];
+  const { settings } = useSiteSettings();
+  const capabilities =
+    Array.isArray(settings.tickerItems) && settings.tickerItems.length > 0
+      ? settings.tickerItems
+      : DEFAULT_SITE_SETTINGS.tickerItems;
 
   return (
     <div className="w-full bg-blue-600 py-3.5 overflow-hidden whitespace-nowrap relative z-20 shadow-[inset_0_-2px_10px_rgba(0,0,0,0.06),inset_0_2px_10px_rgba(0,0,0,0.06)] border-y border-blue-700 select-none">

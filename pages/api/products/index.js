@@ -35,7 +35,7 @@ export default async function handler(req, res) {
         // Run multer diskStorage middleware (saves files to public/temp)
         await runMiddleware(req, res, uploadProductFields);
 
-        const { name, tagline, description } = req.body;
+        const { name, tagline, description, pdf1Name, pdf2Name, showOnHome } = req.body;
         const files = req.files;
 
         if (!name || !description) {
@@ -77,9 +77,10 @@ export default async function handler(req, res) {
           description,
           image: imageUrl,
           pdf1: pdf1Url,
-          pdf1Name: pdf1File.originalname || "Technical Datasheet",
+          pdf1Name: (pdf1Name && pdf1Name.trim()) || pdf1File.originalname || "Technical Datasheet",
           pdf2: pdf2Url,
-          pdf2Name: pdf2File.originalname || "Dimensions/Drawings",
+          pdf2Name: (pdf2Name && pdf2Name.trim()) || pdf2File.originalname || "Specification Drawing",
+          showOnHome: showOnHome === undefined ? true : showOnHome === true || showOnHome === "true",
         });
 
         return res.status(201).json({ success: true, data: product });

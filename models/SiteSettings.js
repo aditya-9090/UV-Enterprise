@@ -19,6 +19,14 @@ const LeadershipSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const HomeStatSchema = new mongoose.Schema(
+  {
+    value: { type: String, required: true, trim: true },
+    label: { type: String, required: true, trim: true },
+  },
+  { _id: false }
+);
+
 const SiteSettingsSchema = new mongoose.Schema(
   {
     key: { type: String, default: "main", unique: true },
@@ -38,12 +46,16 @@ const SiteSettingsSchema = new mongoose.Schema(
     },
     linkedinUrl: { type: String, default: "https://linkedin.com" },
     twitterUrl: { type: String, default: "https://twitter.com" },
+    googleMapsUrl: { type: String, default: "" },
+    googleMapsEmbedUrl: { type: String, default: "" },
     partnerLogos: { type: [String], default: [] },
     testimonials: { type: [TestimonialSchema], default: [] },
     aboutStory: { type: [String], default: [] },
     aboutVisionQuote: { type: String, default: "" },
     aboutVisionAuthor: { type: String, default: "" },
     leadership: { type: [LeadershipSchema], default: [] },
+    homeStats: { type: [HomeStatSchema], default: [] },
+    tickerItems: { type: [String], default: [] },
   },
   { timestamps: true }
 );

@@ -51,7 +51,7 @@ export default async function handler(req, res) {
           return res.status(404).json({ success: false, error: "Product not found" });
         }
 
-        const { name, tagline, description, isActive } = req.body || {};
+        const { name, tagline, description, isActive, showOnHome, pdf1Name, pdf2Name } = req.body || {};
         const files = req.files;
 
         // Construct update object
@@ -61,6 +61,15 @@ export default async function handler(req, res) {
         if (description) updateData.description = description;
         if (isActive !== undefined) {
           updateData.isActive = isActive === true || isActive === "true";
+        }
+        if (showOnHome !== undefined) {
+          updateData.showOnHome = showOnHome === true || showOnHome === "true";
+        }
+        if (pdf1Name !== undefined && String(pdf1Name).trim()) {
+          updateData.pdf1Name = String(pdf1Name).trim();
+        }
+        if (pdf2Name !== undefined && String(pdf2Name).trim()) {
+          updateData.pdf2Name = String(pdf2Name).trim();
         }
 
         // Track file replacement operations
@@ -90,7 +99,8 @@ export default async function handler(req, res) {
               }
               const newPdf1Url = await uploadOnCloudinary(pdf1File.path, "products/documents");
               updateData.pdf1 = newPdf1Url;
-              updateData.pdf1Name = pdf1File.originalname || "Technical Datasheet";
+              updateData.pdf1Name =
+                (pdf1Name && String(pdf1Name).trim()) || pdf1File.originalname || "Technical Datasheet";
             })()
           );
         }
@@ -105,7 +115,8 @@ export default async function handler(req, res) {
               }
               const newPdf2Url = await uploadOnCloudinary(pdf2File.path, "products/documents");
               updateData.pdf2 = newPdf2Url;
-              updateData.pdf2Name = pdf2File.originalname || "Dimensions/Drawings";
+              updateData.pdf2Name =
+                (pdf2Name && String(pdf2Name).trim()) || pdf2File.originalname || "Dimensions/Drawings";
             })()
           );
         }

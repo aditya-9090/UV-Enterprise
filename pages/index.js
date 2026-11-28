@@ -21,7 +21,9 @@ export default function Home() {
     fetchProductsWithFallback()
       .then((data) => {
         if (!ignore) {
-          setProducts(data.filter((product) => product.isActive !== false));
+          setProducts(
+            data.filter((product) => product.isActive !== false && product.showOnHome !== false)
+          );
         }
       })
       .finally(() => {
@@ -34,12 +36,8 @@ export default function Home() {
       ignore = true;
     };
   }, []);
-  const stats = [
-    { value: "15+", label: "Years of Trust" },
-    { value: "50M+", label: "Components Supplied" },
-    { value: "1,200+", label: "Manufacturers Served" },
-    { value: "ISO 9001", label: "Certified Operations" },
-  ];
+
+  const stats = settings.homeStats || [];
 
   return (
     <>

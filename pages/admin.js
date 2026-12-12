@@ -14,7 +14,6 @@ import {
   Settings,
   Copy,
   Check,
-  Cpu,
 } from "lucide-react";
 import fallbackProducts from "@/data/products.json";
 import fallbackInquiries from "@/data/inquiries.json";
@@ -200,7 +199,7 @@ export default function AdminPortal() {
   };
 
   const handleCopyLead = async (inq) => {
-    const textToCopy = `📋 LEAD INQUIRY - UV ENTERPRISE
+    const textToCopy = `📋 LEAD INQUIRY - BRM POWER
 🏢 Company: ${inq.company || "N/A"}
 👤 Contact Person: ${inq.name || "N/A"}
 📞 Phone: ${inq.phone || "N/A"}
@@ -225,49 +224,53 @@ ${inq.message || "N/A"}`;
       title: "Add or Edit Products",
       desc: "Upload schematics, specs & PDFs",
       icon: Plus,
-      color: "bg-blue-50 text-blue-600 border-blue-100",
+      color: "bg-brand-50 text-brand-600 border-brand-100",
     },
     {
       href: "/inquiries",
       title: "Manage RFQ Leads",
       desc: "Update quote status & follow-ups",
       icon: Inbox,
-      color: "bg-emerald-50 text-emerald-600 border-emerald-100",
+      color: "bg-leaf-50 text-leaf-600 border-leaf-100",
     },
   ];
 
   return (
     <>
       <Head>
-        <title>{isAuthenticated ? "Admin Overview | UV Enterprise" : "Admin Login | UV Enterprise"}</title>
-        <meta name="description" content="Secure administrative workspace for UV Enterprise." />
+        <title>{isAuthenticated ? "Admin Overview | BRM Power" : "Admin Login | BRM Power"}</title>
+        <meta name="description" content="Secure administrative workspace for BRM Power." />
       </Head>
 
       {/* 1. LOGIN SCREEN */}
       {!isAuthenticated && (
-        <div className="min-h-screen flex flex-col justify-center items-center bg-slate-900 px-4 py-12 relative overflow-hidden">
+        <div className="min-h-screen flex flex-col justify-center items-center bg-[#1e1e1e] px-4 py-12 relative overflow-hidden">
           <div className="absolute inset-0 opacity-5 pointer-events-none">
             <div className="w-full h-full bg-[linear-gradient(to_right,#e2e8f0_1px,transparent_1px),linear-gradient(to_bottom,#e2e8f0_1px,transparent_1px)] bg-[size:4rem_4rem]" />
           </div>
-          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-blue-500/15 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-brand-500/15 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-leaf-500/15 rounded-full blur-3xl pointer-events-none" />
 
           <div className="w-full max-w-md relative z-10 flex flex-col gap-5">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-white transition-colors self-start"
+              className="inline-flex items-center gap-2 text-xs font-semibold text-neutral-400 hover:text-white transition-colors self-start"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to UV Enterprise Website</span>
+              <span>Back to BRM Power Website</span>
             </Link>
 
-            <div className="rounded-2xl p-8 md:p-9 bg-white border border-slate-200 shadow-2xl">
+            <div className="rounded-2xl p-8 md:p-9 bg-white border border-neutral-200 shadow-2xl">
               <div className="flex flex-col items-center mb-7 text-center">
-                <div className="w-12 h-12 rounded-2xl bg-blue-600 flex items-center justify-center mb-4 text-white shadow-lg shadow-blue-600/25">
-                  <Cpu className="w-6 h-6" />
+                <div className="h-14 px-3 rounded-2xl bg-neutral-50 border border-neutral-200 flex items-center justify-center mb-4 shadow-xs">
+                  <img
+                    src="/brm-power-logo.jpg"
+                    alt="BRM Power"
+                    className="h-11 w-auto object-contain"
+                  />
                 </div>
-                <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">Admin Portal</h1>
-                <p className="text-xs text-slate-500 mt-1">Sign in to manage products, RFQs & site settings</p>
+                <h1 className="text-2xl font-extrabold text-neutral-900 tracking-tight">Admin Portal</h1>
+                <p className="text-xs text-neutral-500 mt-1">Sign in to manage products, RFQs & site settings</p>
               </div>
 
               {error && (
@@ -311,7 +314,7 @@ ${inq.message || "N/A"}`;
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-sm disabled:opacity-50 disabled:pointer-events-none transition-all cursor-pointer mt-2 text-sm"
+                  className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold shadow-sm disabled:opacity-50 disabled:pointer-events-none transition-all cursor-pointer mt-2 text-sm"
                 >
                   {isSubmitting ? (
                     <>
@@ -338,8 +341,8 @@ ${inq.message || "N/A"}`;
           title="Overview"
           subtitle="Catalog summary, incoming RFQs, and quick workspace actions"
           badge={
-            <span className="hidden sm:inline-flex px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="hidden sm:inline-flex px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-leaf-50 text-leaf-700 border border-leaf-200 items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-leaf-500 animate-pulse" />
               Live
             </span>
           }
@@ -348,7 +351,7 @@ ${inq.message || "N/A"}`;
           actions={
             <Link
               href="/add-product"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold shadow-xs transition-colors"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Add Product</span>
@@ -360,40 +363,40 @@ ${inq.message || "N/A"}`;
             <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
               <Link
                 href="/add-product"
-                className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs hover:border-blue-300 hover:shadow-md transition-all flex flex-col justify-between"
+                className="bg-white rounded-2xl border border-neutral-200 p-5 shadow-xs hover:border-brand-300 hover:shadow-md transition-all flex flex-col justify-between"
               >
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-400">
                     Total Products
                   </span>
-                  <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center">
+                  <div className="w-9 h-9 rounded-xl bg-brand-50 text-brand-600 border border-brand-100 flex items-center justify-center">
                     <Package className="w-4 h-4" />
                   </div>
                 </div>
-                <div className="text-3xl font-extrabold text-slate-900 tracking-tight">
+                <div className="text-3xl font-extrabold text-neutral-900 tracking-tight">
                   {loadingStats ? "..." : productMetrics.total}
                 </div>
-                <p className="text-[11px] text-slate-500 font-medium mt-1">
+                <p className="text-[11px] text-neutral-500 font-medium mt-1">
                   {productMetrics.active} active • {productMetrics.home} on Home
                 </p>
               </Link>
 
               <Link
                 href="/inquiries"
-                className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs hover:border-emerald-300 hover:shadow-md transition-all flex flex-col justify-between"
+                className="bg-white rounded-2xl border border-neutral-200 p-5 shadow-xs hover:border-leaf-300 hover:shadow-md transition-all flex flex-col justify-between"
               >
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-400">
                     Total Inquiries
                   </span>
-                  <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center">
+                  <div className="w-9 h-9 rounded-xl bg-leaf-50 text-leaf-600 border border-leaf-100 flex items-center justify-center">
                     <Inbox className="w-4 h-4" />
                   </div>
                 </div>
-                <div className="text-3xl font-extrabold text-slate-900 tracking-tight">
+                <div className="text-3xl font-extrabold text-neutral-900 tracking-tight">
                   {loadingStats ? "..." : inquiryMetrics.total}
                 </div>
-                <p className="text-[11px] text-slate-500 font-medium mt-1">
+                <p className="text-[11px] text-neutral-500 font-medium mt-1">
                   All logged RFQ leads
                 </p>
               </Link>
@@ -402,42 +405,42 @@ ${inq.message || "N/A"}`;
                 href="/inquiries"
                 className={`rounded-2xl border p-5 shadow-xs hover:shadow-md transition-all flex flex-col justify-between ${
                   inquiryMetrics.pending > 0
-                    ? "bg-blue-50/40 border-blue-200 hover:border-blue-400"
-                    : "bg-white border-slate-200 hover:border-slate-300"
+                    ? "bg-brand-50/40 border-brand-200 hover:border-brand-400"
+                    : "bg-white border-neutral-200 hover:border-neutral-300"
                 }`}
               >
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-500">
                     New / Pending
                   </span>
-                  <div className="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 border border-blue-200 flex items-center justify-center">
+                  <div className="w-9 h-9 rounded-xl bg-brand-100 text-brand-700 border border-brand-200 flex items-center justify-center">
                     <Clock className="w-4 h-4" />
                   </div>
                 </div>
-                <div className="text-3xl font-extrabold text-slate-900 tracking-tight">
+                <div className="text-3xl font-extrabold text-neutral-900 tracking-tight">
                   {loadingStats ? "..." : inquiryMetrics.pending}
                 </div>
-                <p className="text-[11px] text-blue-700 font-semibold mt-1">
+                <p className="text-[11px] text-brand-700 font-semibold mt-1">
                   Awaiting quotation
                 </p>
               </Link>
 
               <Link
                 href="/inquiries"
-                className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs hover:border-slate-300 hover:shadow-md transition-all flex flex-col justify-between"
+                className="bg-white rounded-2xl border border-neutral-200 p-5 shadow-xs hover:border-neutral-300 hover:shadow-md transition-all flex flex-col justify-between"
               >
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-400">
                     Quoted & Closed
                   </span>
                   <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 border border-amber-100 flex items-center justify-center">
                     <CheckCircle2 className="w-4 h-4" />
                   </div>
                 </div>
-                <div className="text-3xl font-extrabold text-slate-900 tracking-tight">
+                <div className="text-3xl font-extrabold text-neutral-900 tracking-tight">
                   {loadingStats ? "..." : inquiryMetrics.quoted + inquiryMetrics.closed}
                 </div>
-                <p className="text-[11px] text-slate-500 font-medium mt-1">
+                <p className="text-[11px] text-neutral-500 font-medium mt-1">
                   {inquiryMetrics.quoted} quoted • {inquiryMetrics.closed} closed
                 </p>
               </Link>
@@ -446,20 +449,20 @@ ${inq.message || "N/A"}`;
             {/* Main 2-Column Content */}
             <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
               {/* Recent Customer Inquiries */}
-              <div className="xl:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs">
-                <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+              <div className="xl:col-span-2 bg-white rounded-2xl border border-neutral-200 p-5 sm:p-6 shadow-xs">
+                <div className="flex items-center justify-between pb-4 border-b border-neutral-100 mb-5">
                   <div>
-                    <h2 className="text-base sm:text-lg font-bold text-slate-900">
+                    <h2 className="text-base sm:text-lg font-bold text-neutral-900">
                       Recent Customer Inquiries
                     </h2>
-                    <p className="text-xs text-slate-500 mt-0.5">
+                    <p className="text-xs text-neutral-500 mt-0.5">
                       Latest 5 RFQ submissions from your website
                     </p>
                   </div>
 
                   <Link
                     href="/inquiries"
-                    className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:underline shrink-0"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-brand-600 hover:underline shrink-0"
                   >
                     <span>View All ({inquiryMetrics.total})</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -467,25 +470,25 @@ ${inq.message || "N/A"}`;
                 </div>
 
                 {recentInquiries.length === 0 ? (
-                  <div className="text-center py-12 text-slate-400 text-xs italic bg-slate-50/70 rounded-xl border border-dashed border-slate-200">
+                  <div className="text-center py-12 text-neutral-400 text-xs italic bg-neutral-50/70 rounded-xl border border-dashed border-neutral-200">
                     No inquiries received yet. When clients submit RFQ forms, they will show here.
                   </div>
                 ) : (
-                  <div className="flex flex-col divide-y divide-slate-100">
+                  <div className="flex flex-col divide-y divide-neutral-100">
                     {recentInquiries.map((inq) => {
                       const status = inq.status || "new";
                       const statusLabel =
                         status === "quoted"
                           ? "Quotation Sent"
                           : status === "closed"
-                          ? "Closed"
-                          : "New";
+                            ? "Closed"
+                            : "New";
                       const statusStyle =
                         status === "quoted"
                           ? "bg-amber-50 text-amber-700 border-amber-200"
                           : status === "closed"
-                          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                          : "bg-blue-50 text-blue-700 border-blue-200";
+                          ? "bg-leaf-50 text-leaf-700 border-leaf-200"
+                          : "bg-brand-50 text-brand-700 border-brand-200";
                       const ageLabel = formatInquiryAge(inq.createdAt);
 
                       return (
@@ -495,8 +498,8 @@ ${inq.message || "N/A"}`;
                         >
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className="text-sm font-bold text-slate-900">{inq.company}</span>
-                              <span className="text-xs text-slate-500">• {inq.name}</span>
+                              <span className="text-sm font-bold text-neutral-900">{inq.company}</span>
+                              <span className="text-xs text-neutral-500">• {inq.name}</span>
                               <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${statusStyle}`}>
                                 {statusLabel}
                               </span>
@@ -522,11 +525,10 @@ ${inq.message || "N/A"}`;
                             <button
                               type="button"
                               onClick={() => handleCopyLead(inq)}
-                              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
-                                copiedId === inq._id
-                                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                  : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
-                              }`}
+                              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${copiedId === inq._id
+                                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+                                }`}
                               title="Copy lead details"
                             >
                               {copiedId === inq._id ? (
@@ -546,11 +548,11 @@ ${inq.message || "N/A"}`;
                               <a
                                 href={toWhatsAppHref(
                                   inq.phone,
-                                  `Hello ${inq.name}, thank you for contacting UV Enterprise regarding your inquiry.`
+                                  `Hello ${inq.name}, thank you for contacting BRM Power regarding your inquiry.`
                                 )}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors"
+                                className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-leaf-50 text-leaf-700 border border-leaf-200 hover:bg-leaf-100 transition-colors"
                               >
                                 WhatsApp
                               </a>
@@ -558,7 +560,7 @@ ${inq.message || "N/A"}`;
 
                             <Link
                               href="/inquiries"
-                              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
+                              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-50 text-brand-600 hover:bg-brand-100 transition-colors"
                             >
                               Manage
                             </Link>
@@ -571,11 +573,11 @@ ${inq.message || "N/A"}`;
               </div>
 
               {/* Quick Actions Panel */}
-              <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs flex flex-col justify-between gap-4">
+              <div className="bg-white rounded-2xl border border-neutral-200 p-5 sm:p-6 shadow-xs flex flex-col justify-between gap-4">
                 <div>
-                  <div className="flex items-center gap-2 pb-4 border-b border-slate-100 mb-4">
-                    <Settings className="w-4 h-4 text-blue-600" />
-                    <h2 className="text-base sm:text-lg font-bold text-slate-900">Quick Actions</h2>
+                  <div className="flex items-center gap-2 pb-4 border-b border-neutral-100 mb-4">
+                    <Settings className="w-4 h-4 text-brand-500" />
+                    <h2 className="text-base sm:text-lg font-bold text-neutral-900">Quick Actions</h2>
                   </div>
 
                   <div className="flex flex-col gap-3">
@@ -583,32 +585,32 @@ ${inq.message || "N/A"}`;
                       <Link
                         key={title}
                         href={href}
-                        className="group flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-blue-300 hover:bg-slate-50/80 transition-all"
+                        className="group flex items-center justify-between gap-3 p-3.5 rounded-xl border border-neutral-200 hover:border-brand-300 hover:bg-neutral-50/80 transition-all"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <div className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${color}`}>
                             <Icon className="w-4 h-4" />
                           </div>
                           <div className="min-w-0">
-                            <p className="text-xs font-bold text-slate-900 truncate">{title}</p>
-                            <p className="text-[11px] text-slate-500 truncate">{desc}</p>
+                            <p className="text-xs font-bold text-neutral-900 truncate">{title}</p>
+                            <p className="text-[11px] text-neutral-500 truncate">{desc}</p>
                           </div>
                         </div>
-                        <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all shrink-0" />
+                        <ArrowRight className="w-4 h-4 text-neutral-400 group-hover:text-brand-600 group-hover:translate-x-0.5 transition-all shrink-0" />
                       </Link>
                     ))}
                   </div>
                 </div>
 
-                <div className="rounded-xl bg-slate-900 text-white p-4 flex items-center justify-between gap-3">
+                <div className="rounded-xl bg-[#1e1e1e] text-white p-4 flex items-center justify-between gap-3">
                   <div>
                     <p className="text-xs font-bold">Need to check the public view?</p>
-                    <p className="text-[11px] text-slate-400 mt-0.5">Preview catalog, maps & brochure</p>
+                    <p className="text-[11px] text-neutral-400 mt-0.5">Preview catalog, maps & brochure</p>
                   </div>
                   <Link
                     href="/"
                     target="_blank"
-                    className="px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-bold shrink-0 transition-colors"
+                    className="px-3 py-2 rounded-lg bg-brand-500 hover:bg-brand-600 text-xs font-bold shrink-0 transition-colors"
                   >
                     Open Site
                   </Link>

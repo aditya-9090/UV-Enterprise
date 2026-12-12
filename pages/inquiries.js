@@ -31,8 +31,8 @@ import AdminLayout from "@/components/AdminLayout";
 const STATUS_CONFIG = {
   new: {
     label: "New Lead",
-    badgeClass: "bg-blue-50 text-blue-700 border-blue-200",
-    dotClass: "bg-blue-500",
+    badgeClass: "bg-brand-50 text-brand-700 border-brand-200",
+    dotClass: "bg-brand-500",
     icon: Clock,
   },
   quoted: {
@@ -163,14 +163,14 @@ export default function InquiriesAdmin() {
   const handleCopyLead = async (item) => {
     const dateStr = item.createdAt
       ? new Date(item.createdAt).toLocaleString("en-IN", {
-          dateStyle: "medium",
-          timeStyle: "short",
-        })
+        dateStyle: "medium",
+        timeStyle: "short",
+      })
       : "Recent";
 
     const statusLabel = STATUS_CONFIG[item.status || "new"]?.label || "New Lead";
 
-    const textToCopy = `📋 LEAD INQUIRY - UV ENTERPRISE
+    const textToCopy = `📋 LEAD INQUIRY - BRM POWER
 🏢 Company: ${item.company || "N/A"}
 👤 Contact Person: ${item.name || "N/A"}
 📞 Phone: ${item.phone || "N/A"}
@@ -349,7 +349,7 @@ ${item.message || "N/A"}`;
   if (!isAuthenticated) {
     return (
       <div className="min-h-[70vh] flex items-center justify-center bg-white">
-        <div className="w-10 h-10 rounded-full border-4 border-blue-600 border-t-transparent animate-spin" />
+        <div className="w-10 h-10 rounded-full border-4 border-brand-500 border-t-transparent animate-spin" />
       </div>
     );
   }
@@ -357,7 +357,7 @@ ${item.message || "N/A"}`;
   return (
     <>
       <Head>
-        <title>Client Inquiries & RFQ Leads | UV Enterprise Admin</title>
+        <title>Client Inquiries & RFQ Leads | BRM Power Admin</title>
         <meta name="description" content="Manage and track customer inquiries, quotation pipeline, and specs." />
       </Head>
 
@@ -366,7 +366,7 @@ ${item.message || "N/A"}`;
         title="Inquiries & Leads"
         subtitle="Track RFQ messages, update quotation progress, and manage follow-up remarks"
         badge={
-          <span className="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+          <span className="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-brand-50 text-brand-700 border border-brand-200">
             {inquiries.length} Total
           </span>
         }
@@ -377,10 +377,10 @@ ${item.message || "N/A"}`;
             type="button"
             onClick={fetchInquiries}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold transition-all cursor-pointer text-xs"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-neutral-200 bg-white hover:bg-neutral-50 text-neutral-700 font-semibold transition-all cursor-pointer text-xs"
             title="Refresh inquiries"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-blue-600" : ""}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-brand-500" : ""}`} />
             <span className="hidden sm:inline">Refresh</span>
           </button>
         }
@@ -397,8 +397,8 @@ ${item.message || "N/A"}`;
                 }}
                 className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                   selectedStatusFilter === "all"
-                    ? "bg-slate-900 text-white shadow-xs"
-                    : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
+                    ? "bg-[#1e1e1e] text-white shadow-xs"
+                    : "bg-white text-neutral-600 hover:bg-neutral-100 border border-neutral-200"
                 }`}
               >
                 All ({counts.all})
@@ -411,11 +411,11 @@ ${item.message || "N/A"}`;
                 }}
                 className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
                   selectedStatusFilter === "new"
-                    ? "bg-blue-600 text-white shadow-xs"
-                    : "bg-white text-blue-700 hover:bg-blue-50 border border-blue-200"
+                    ? "bg-brand-500 text-white shadow-xs"
+                    : "bg-white text-brand-700 hover:bg-brand-50 border border-brand-200"
                 }`}
               >
-                <span className="w-2 h-2 rounded-full bg-blue-400" />
+                <span className={`w-2 h-2 rounded-full ${selectedStatusFilter === "new" ? "bg-white" : "bg-brand-500"}`} />
                 <span>New ({counts.new})</span>
               </button>
 
@@ -424,11 +424,10 @@ ${item.message || "N/A"}`;
                   setSelectedStatusFilter("quoted");
                   setCurrentPage(1);
                 }}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
-                  selectedStatusFilter === "quoted"
-                    ? "bg-amber-600 text-white shadow-xs"
-                    : "bg-white text-amber-700 hover:bg-amber-50 border border-amber-200"
-                }`}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${selectedStatusFilter === "quoted"
+                  ? "bg-amber-600 text-white shadow-xs"
+                  : "bg-white text-amber-700 hover:bg-amber-50 border border-amber-200"
+                  }`}
               >
                 <span className="w-2 h-2 rounded-full bg-amber-400" />
                 <span>Quotation Sent ({counts.quoted})</span>
@@ -439,11 +438,10 @@ ${item.message || "N/A"}`;
                   setSelectedStatusFilter("closed");
                   setCurrentPage(1);
                 }}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
-                  selectedStatusFilter === "closed"
-                    ? "bg-emerald-600 text-white shadow-xs"
-                    : "bg-white text-emerald-700 hover:bg-emerald-50 border border-emerald-200"
-                }`}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${selectedStatusFilter === "closed"
+                  ? "bg-emerald-600 text-white shadow-xs"
+                  : "bg-white text-emerald-700 hover:bg-emerald-50 border border-emerald-200"
+                  }`}
               >
                 <span className="w-2 h-2 rounded-full bg-emerald-400" />
                 <span>Closed ({counts.closed})</span>
@@ -475,7 +473,7 @@ ${item.message || "N/A"}`;
                     setSearchQuery(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="w-full pl-9 pr-8 py-2 bg-white border border-slate-200 hover:border-slate-300 focus:border-blue-600 focus:ring-1 focus:ring-blue-600 rounded-xl text-slate-800 text-xs shadow-xs transition-all focus:outline-none"
+                  className="w-full pl-9 pr-8 py-2 bg-white border border-neutral-200 hover:border-neutral-300 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl text-neutral-800 text-xs shadow-xs transition-all focus:outline-none"
                 />
                 {searchQuery && (
                   <button
@@ -483,7 +481,7 @@ ${item.message || "N/A"}`;
                       setSearchQuery("");
                       setCurrentPage(1);
                     }}
-                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-[10px] font-semibold text-slate-400 hover:text-slate-600 cursor-pointer"
+                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-[10px] font-semibold text-neutral-400 hover:text-neutral-600 cursor-pointer"
                   >
                     Clear
                   </button>
@@ -494,26 +492,26 @@ ${item.message || "N/A"}`;
 
           {/* Loading State */}
           {loading && (
-            <div className="flex flex-col items-center justify-center py-20 text-slate-400">
-              <div className="w-8 h-8 rounded-full border-4 border-blue-600 border-t-transparent animate-spin mb-4" />
+            <div className="flex flex-col items-center justify-center py-20 text-neutral-400">
+              <div className="w-8 h-8 rounded-full border-4 border-brand-500 border-t-transparent animate-spin mb-4" />
               <p className="text-sm">Fetching inquiries...</p>
             </div>
           )}
 
           {/* Empty State */}
           {!loading && inquiries.length === 0 && (
-            <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center max-w-md mx-auto my-12 shadow-sm">
-              <div className="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-4">
+            <div className="bg-white rounded-2xl border border-neutral-200 p-12 text-center max-w-md mx-auto my-12 shadow-sm">
+              <div className="w-14 h-14 rounded-2xl bg-brand-50 text-brand-500 flex items-center justify-center mx-auto mb-4">
                 <Inbox className="w-7 h-7" />
               </div>
-              <h3 className="text-lg font-bold text-slate-900 mb-1">No Inquiries Yet</h3>
-              <p className="text-slate-500 text-sm mb-6">
+              <h3 className="text-lg font-bold text-neutral-900 mb-1">No Inquiries Yet</h3>
+              <p className="text-neutral-500 text-sm mb-6">
                 When customers submit the Contact or RFQ form on the website, their details and messages will automatically appear here.
               </p>
               <Link
                 href="/contact"
                 target="_blank"
-                className="inline-flex items-center gap-2 text-sm text-blue-600 font-semibold hover:underline"
+                className="inline-flex items-center gap-2 text-sm text-brand-600 font-semibold hover:underline"
               >
                 <span>View Contact Us Page</span>
                 <ExternalLink className="w-4 h-4" />
@@ -523,8 +521,8 @@ ${item.message || "N/A"}`;
 
           {/* Filtered Empty State */}
           {!loading && inquiries.length > 0 && filteredInquiries.length === 0 && (
-            <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center max-w-md mx-auto my-12 shadow-sm">
-              <p className="text-slate-600 text-sm">
+            <div className="bg-white rounded-2xl border border-neutral-200 p-8 text-center max-w-md mx-auto my-12 shadow-sm">
+              <p className="text-neutral-600 text-sm">
                 No inquiries found matching your filters.
               </p>
               <button
@@ -533,7 +531,7 @@ ${item.message || "N/A"}`;
                   setSearchQuery("");
                   setCurrentPage(1);
                 }}
-                className="mt-3 text-xs font-bold text-blue-600 hover:underline cursor-pointer"
+                className="mt-3 text-xs font-bold text-brand-600 hover:underline cursor-pointer"
               >
                 Reset Filters
               </button>
@@ -546,9 +544,9 @@ ${item.message || "N/A"}`;
               {paginatedInquiries.map((item) => {
                 const dateString = item.createdAt
                   ? new Date(item.createdAt).toLocaleString("en-IN", {
-                      dateStyle: "medium",
-                      timeStyle: "short",
-                    })
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                  })
                   : "Date not recorded";
 
                 const currentStatus = item.status || "new";
@@ -559,27 +557,25 @@ ${item.message || "N/A"}`;
                 return (
                   <div
                     key={item._id}
-                    className={`relative bg-white rounded-2xl border border-slate-200 shadow-xs hover:border-slate-300 transition-all ${
-                      openStatusMenuId === item._id ? "z-30" : ""
-                    }`}
+                    className={`relative bg-white rounded-2xl border border-slate-200 shadow-xs hover:border-slate-300 transition-all ${openStatusMenuId === item._id ? "z-30" : ""
+                      }`}
                   >
                     {/* Collapsible Card Header (Always Visible) */}
                     <div
                       onClick={() => toggleExpand(item._id)}
-                      className={`p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer hover:bg-slate-50/60 transition-colors select-none ${
-                        isExpanded ? "rounded-t-2xl" : "rounded-2xl"
-                      }`}
+                      className={`p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer hover:bg-slate-50/60 transition-colors select-none ${isExpanded ? "rounded-t-2xl" : "rounded-2xl"
+                        }`}
                     >
                       <div className="flex items-start gap-3 flex-1 min-w-0">
-                        <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center shrink-0 mt-0.5">
+                        <div className="w-10 h-10 rounded-xl bg-brand-50 border border-brand-100 text-brand-500 flex items-center justify-center shrink-0 mt-0.5">
                           <Building2 className="w-5 h-5" />
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <h3 className="text-base font-bold text-slate-900 truncate">
+                            <h3 className="text-base font-bold text-neutral-900 truncate">
                               {item.company}
                             </h3>
-                            <span className="text-xs text-slate-500 font-medium">
+                            <span className="text-xs text-neutral-500 font-medium">
                               • {item.name}
                             </span>
                           </div>
@@ -628,9 +624,8 @@ ${item.message || "N/A"}`;
                             <span className={`w-1.5 h-1.5 rounded-full ${statusMeta.dotClass}`} />
                             <span>{statusMeta.label}</span>
                             <ChevronDown
-                              className={`w-3.5 h-3.5 transition-transform duration-150 ${
-                                openStatusMenuId === item._id ? "rotate-180" : ""
-                              }`}
+                              className={`w-3.5 h-3.5 transition-transform duration-150 ${openStatusMenuId === item._id ? "rotate-180" : ""
+                                }`}
                             />
                           </button>
 
@@ -645,16 +640,16 @@ ${item.message || "N/A"}`;
                                 }}
                                 className={`w-full flex items-center justify-between px-2.5 py-1.5 text-xs font-semibold rounded-lg text-left transition-colors cursor-pointer ${
                                   currentStatus === "new"
-                                    ? "bg-blue-50 text-blue-700 font-bold"
-                                    : "text-slate-700 hover:bg-slate-50"
+                                    ? "bg-brand-50 text-brand-700 font-bold"
+                                    : "text-neutral-700 hover:bg-neutral-50"
                                 }`}
                               >
                                 <div className="flex items-center gap-2">
-                                  <span className="w-2 h-2 rounded-full bg-blue-500 shrink-0" />
+                                  <span className="w-2 h-2 rounded-full bg-brand-500 shrink-0" />
                                   <span>New Lead</span>
                                 </div>
                                 {currentStatus === "new" && (
-                                  <Check className="w-3.5 h-3.5 text-blue-600" />
+                                  <Check className="w-3.5 h-3.5 text-brand-500" />
                                 )}
                               </button>
 
@@ -664,11 +659,10 @@ ${item.message || "N/A"}`;
                                   handleStatusChange(item._id, "quoted");
                                   setOpenStatusMenuId(null);
                                 }}
-                                className={`w-full flex items-center justify-between px-2.5 py-1.5 text-xs font-semibold rounded-lg text-left transition-colors cursor-pointer ${
-                                  currentStatus === "quoted"
-                                    ? "bg-amber-50 text-amber-700 font-bold"
-                                    : "text-slate-700 hover:bg-slate-50"
-                                }`}
+                                className={`w-full flex items-center justify-between px-2.5 py-1.5 text-xs font-semibold rounded-lg text-left transition-colors cursor-pointer ${currentStatus === "quoted"
+                                  ? "bg-amber-50 text-amber-700 font-bold"
+                                  : "text-slate-700 hover:bg-slate-50"
+                                  }`}
                               >
                                 <div className="flex items-center gap-2">
                                   <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
@@ -685,11 +679,10 @@ ${item.message || "N/A"}`;
                                   handleStatusChange(item._id, "closed");
                                   setOpenStatusMenuId(null);
                                 }}
-                                className={`w-full flex items-center justify-between px-2.5 py-1.5 text-xs font-semibold rounded-lg text-left transition-colors cursor-pointer ${
-                                  currentStatus === "closed"
-                                    ? "bg-emerald-50 text-emerald-700 font-bold"
-                                    : "text-slate-700 hover:bg-slate-50"
-                                }`}
+                                className={`w-full flex items-center justify-between px-2.5 py-1.5 text-xs font-semibold rounded-lg text-left transition-colors cursor-pointer ${currentStatus === "closed"
+                                  ? "bg-emerald-50 text-emerald-700 font-bold"
+                                  : "text-slate-700 hover:bg-slate-50"
+                                  }`}
                               >
                                 <div className="flex items-center gap-2">
                                   <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
@@ -744,18 +737,18 @@ ${item.message || "N/A"}`;
                               <Phone className="w-4 h-4 text-slate-400 shrink-0" />
                               <a
                                 href={`tel:${item.phone}`}
-                                className="text-blue-600 hover:underline font-mono"
+                                className="text-brand-600 hover:underline font-mono"
                               >
                                 {item.phone}
                               </a>
                             </div>
                           )}
 
-                          <div className="flex items-center gap-2 text-slate-600 sm:col-span-2 md:col-span-1">
-                            <Mail className="w-4 h-4 text-slate-400 shrink-0" />
+                          <div className="flex items-center gap-2 text-neutral-600 sm:col-span-2 md:col-span-1">
+                            <Mail className="w-4 h-4 text-neutral-400 shrink-0" />
                             <a
-                              href={`mailto:${item.email}?subject=Response to RFQ from UV Enterprise`}
-                              className="text-blue-600 hover:underline font-mono truncate"
+                              href={`mailto:${item.email}?subject=Response to RFQ from BRM Power`}
+                              className="text-brand-600 hover:underline font-mono truncate"
                             >
                               {item.email}
                             </a>
@@ -763,39 +756,39 @@ ${item.message || "N/A"}`;
                         </div>
 
                         {/* Full Specifications / Inquiry Message */}
-                        <div className="bg-slate-50/80 rounded-xl p-4 border border-slate-100">
-                          <div className="flex items-center gap-1.5 text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-                            <MessageSquare className="w-3.5 h-3.5 text-blue-600" />
+                        <div className="bg-neutral-50/80 rounded-xl p-4 border border-neutral-100">
+                          <div className="flex items-center gap-1.5 text-xs font-bold text-neutral-500 uppercase tracking-wider mb-2">
+                            <MessageSquare className="w-3.5 h-3.5 text-brand-500" />
                             <span>Inquiry / Specifications</span>
                           </div>
-                          <p className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed">
+                          <p className="text-sm text-neutral-700 whitespace-pre-wrap leading-relaxed">
                             {item.message}
                           </p>
                         </div>
 
                         {/* Internal Remarks Section */}
                         {editingRemarksId === item._id ? (
-                          <div className="mt-4 bg-white rounded-xl p-3.5 border-2 border-blue-400 shadow-sm text-xs">
+                          <div className="mt-4 bg-white rounded-xl p-3.5 border-2 border-brand-400 shadow-sm text-xs">
                             <div className="flex items-center justify-between mb-2">
-                              <div className="flex items-center gap-1.5 font-bold text-slate-800">
-                                <StickyNote className="w-3.5 h-3.5 text-blue-600" />
+                              <div className="flex items-center gap-1.5 font-bold text-neutral-800">
+                                <StickyNote className="w-3.5 h-3.5 text-brand-500" />
                                 <span>Internal Follow-up Remark</span>
                               </div>
-                              <span className="text-[10px] text-slate-400 font-medium">Admin eyes only</span>
+                              <span className="text-[10px] text-neutral-400 font-medium">Admin eyes only</span>
                             </div>
                             <textarea
                               value={remarksDraft}
                               onChange={(e) => setRemarksDraft(e.target.value)}
                               placeholder="e.g., Quoted ₹45,000 on WhatsApp, customer requested 10 days delivery..."
                               rows={2}
-                              className="w-full p-2.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-800 focus:outline-none focus:bg-white focus:border-blue-500 mb-2.5 resize-none leading-relaxed"
+                              className="w-full p-2.5 text-xs bg-neutral-50 border border-neutral-200 rounded-lg text-neutral-800 focus:outline-none focus:bg-white focus:border-brand-500 mb-2.5 resize-none leading-relaxed"
                               autoFocus
                             />
                             <div className="flex items-center justify-end gap-2">
                               <button
                                 type="button"
                                 onClick={() => setEditingRemarksId(null)}
-                                className="px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
+                                className="px-3 py-1 rounded-lg text-xs font-semibold text-neutral-600 hover:bg-neutral-100 cursor-pointer"
                               >
                                 Cancel
                               </button>
@@ -803,7 +796,7 @@ ${item.message || "N/A"}`;
                                 type="button"
                                 disabled={savingRemarksId === item._id}
                                 onClick={() => handleSaveRemarks(item._id)}
-                                className="px-3.5 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 transition-colors cursor-pointer shadow-xs"
+                                className="px-3.5 py-1 rounded-lg text-xs font-bold bg-brand-500 text-white hover:bg-brand-600 transition-colors cursor-pointer shadow-xs"
                               >
                                 {savingRemarksId === item._id ? "Saving..." : "Save Note"}
                               </button>
@@ -833,35 +826,35 @@ ${item.message || "N/A"}`;
                             <button
                               type="button"
                               onClick={() => handleStartEditRemarks(item)}
-                              className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-blue-600 font-semibold py-1 px-2 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
+                              className="inline-flex items-center gap-1.5 text-xs text-neutral-400 hover:text-brand-600 font-semibold py-1 px-2 rounded-lg hover:bg-neutral-50 transition-colors cursor-pointer"
                             >
-                              <StickyNote className="w-3.5 h-3.5 text-slate-400" />
+                              <StickyNote className="w-3.5 h-3.5 text-neutral-400" />
                               <span>+ Add internal remark (quoted price, notes)</span>
                             </button>
                           </div>
                         )}
 
                         {/* Quick Action Footer */}
-                        <div className="pt-5 mt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                        <div className="pt-5 mt-5 border-t border-neutral-100 flex flex-wrap items-center justify-between gap-3">
                           {/* Copy Lead Button */}
                           <button
                             type="button"
                             onClick={() => handleCopyLead(item)}
                             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
                               isCopied
-                                ? "bg-emerald-50 text-emerald-700 border-emerald-300"
-                                : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50 hover:border-slate-300 shadow-xs"
+                                ? "bg-leaf-50 text-leaf-700 border-leaf-300"
+                                : "bg-white text-neutral-700 border-neutral-200 hover:bg-neutral-50 hover:border-neutral-300 shadow-xs"
                             }`}
                             title="Copy lead details for WhatsApp or email"
                           >
                             {isCopied ? (
                               <>
-                                <Check className="w-3.5 h-3.5 text-emerald-600" />
-                                <span className="text-emerald-700">Copied!</span>
+                                <Check className="w-3.5 h-3.5 text-leaf-600" />
+                                <span className="text-leaf-700">Copied!</span>
                               </>
                             ) : (
                               <>
-                                <Copy className="w-3.5 h-3.5 text-slate-500" />
+                                <Copy className="w-3.5 h-3.5 text-neutral-500" />
                                 <span>Copy Details</span>
                               </>
                             )}
@@ -872,21 +865,21 @@ ${item.message || "N/A"}`;
                             {item.phone && (
                               <a
                                 href={`https://wa.me/${item.phone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(
-                                  `Hello ${item.name}, thank you for contacting UV Enterprise regarding your inquiry.`
+                                  `Hello ${item.name}, thank you for contacting BRM Power regarding your inquiry.`
                                 )}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-leaf-50 text-leaf-700 border border-leaf-200 hover:bg-leaf-100 transition-colors"
                               >
                                 WhatsApp
                               </a>
                             )}
 
                             <a
-                              href={`mailto:${item.email}?subject=Quotation from UV Enterprise&body=Hello ${encodeURIComponent(
+                              href={`mailto:${item.email}?subject=Quotation from BRM Power&body=Hello ${encodeURIComponent(
                                 item.name
-                              )},%0D%0A%0D%0AThank you for contacting UV Enterprise regarding your inquiry.`}
-                              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition-colors shadow-xs"
+                              )},%0D%0A%0D%0AThank you for contacting BRM Power regarding your inquiry.`}
+                              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-brand-500 text-white hover:bg-brand-600 transition-colors shadow-xs"
                             >
                               <Mail className="w-3.5 h-3.5" />
                               <span>Reply Email</span>
@@ -932,8 +925,8 @@ ${item.message || "N/A"}`;
                       onClick={() => handlePageChange(pageNum)}
                       className={`w-8 h-8 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                         currentPage === pageNum
-                          ? "bg-blue-600 text-white shadow-xs"
-                          : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50"
+                          ? "bg-brand-500 text-white shadow-xs"
+                          : "bg-white text-neutral-700 border border-neutral-200 hover:bg-neutral-50"
                       }`}
                     >
                       {pageNum}

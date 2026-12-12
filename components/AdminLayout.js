@@ -2,7 +2,6 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import {
-  Cpu,
   LayoutDashboard,
   Package,
   Inbox,
@@ -31,20 +30,24 @@ function SidebarContent({ active, counts, onCloseMobile, onLogout, isMobile = fa
     <div className="flex flex-col h-full justify-between p-5">
       <div>
         {/* Brand Header */}
-        <div className="flex items-center justify-between gap-2 pb-5 mb-5 border-b border-slate-800">
+        <div className="flex items-center justify-between gap-2 pb-5 mb-5 border-b border-neutral-800">
           <Link
             href="/admin"
             onClick={() => isMobile && onCloseMobile()}
             className="flex items-center gap-2.5"
           >
-            <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center shadow-md shrink-0">
-              <Cpu className="w-5 h-5 text-white" />
+            <div className="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center shadow-md shrink-0 overflow-hidden">
+              <img
+                src="/brm-power-logo.jpg"
+                alt="BRM Power"
+                className="w-full h-full object-contain"
+              />
             </div>
             <div>
               <span className="text-sm font-extrabold text-white tracking-tight block leading-tight">
-                UV Enterprise
+                BRM Power
               </span>
-              <span className="text-[10px] font-bold uppercase tracking-widest text-blue-400">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-leaf-400">
                 Admin Workspace
               </span>
             </div>
@@ -54,7 +57,7 @@ function SidebarContent({ active, counts, onCloseMobile, onLogout, isMobile = fa
             <button
               type="button"
               onClick={onCloseMobile}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
+              className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800 cursor-pointer"
               aria-label="Close menu"
             >
               <X className="w-5 h-5" />
@@ -73,11 +76,10 @@ function SidebarContent({ active, counts, onCloseMobile, onLogout, isMobile = fa
                 key={id}
                 href={href}
                 onClick={() => isMobile && onCloseMobile()}
-                className={`flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
-                  isActive
-                    ? "bg-blue-600 text-white shadow-md shadow-blue-600/20"
-                    : "text-slate-300 hover:text-white hover:bg-slate-800/80"
-                }`}
+                className={`flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${isActive
+                    ? "bg-brand-500 text-white shadow-md shadow-brand-500/25"
+                    : "text-neutral-300 hover:text-white hover:bg-neutral-800/80"
+                  }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <Icon className="w-4 h-4 shrink-0" />
@@ -85,9 +87,8 @@ function SidebarContent({ active, counts, onCloseMobile, onLogout, isMobile = fa
                 </div>
                 {itemCount !== null && (
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
-                      isActive ? "bg-white/20 text-white" : "bg-slate-800 text-slate-300"
-                    }`}
+                    className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${isActive ? "bg-white/20 text-white" : "bg-neutral-800 text-neutral-300"
+                      }`}
                   >
                     {itemCount}
                   </span>
@@ -99,14 +100,14 @@ function SidebarContent({ active, counts, onCloseMobile, onLogout, isMobile = fa
       </div>
 
       {/* Bottom Links */}
-      <div className="pt-5 border-t border-slate-800 flex flex-col gap-2">
+      <div className="pt-5 border-t border-neutral-800 flex flex-col gap-2">
         <Link
           href="/"
           target="_blank"
-          className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800/80 transition-colors"
+          className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-neutral-300 hover:text-white hover:bg-neutral-800/80 transition-colors"
         >
           <span>View Live Website</span>
-          <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
+          <ExternalLink className="w-3.5 h-3.5 text-neutral-400" />
         </Link>
 
         <button
@@ -146,9 +147,9 @@ export default function AdminLayout({
 
   return (
     <>
-      <div className="min-h-screen flex bg-slate-50 text-slate-900">
+      <div className="min-h-screen flex bg-neutral-50 text-neutral-900">
         {/* Desktop Left Sidebar */}
-        <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:left-0 bg-slate-900 border-r border-slate-800 z-30">
+        <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:left-0 bg-[#1e1e1e] border-r border-neutral-800 z-30">
           <SidebarContent
             active={active}
             counts={counts}
@@ -160,13 +161,13 @@ export default function AdminLayout({
         {/* Main Workspace Area */}
         <div className="flex-1 flex flex-col min-w-0 lg:pl-64">
           {/* Sticky Top Header */}
-          <header className="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200">
+          <header className="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-neutral-200">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(true)}
-                  className="lg:hidden p-2 -ml-1 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 cursor-pointer shrink-0"
+                  className="lg:hidden p-2 -ml-1 rounded-xl border border-neutral-200 text-neutral-600 hover:bg-neutral-50 cursor-pointer shrink-0"
                   aria-label="Open admin menu"
                 >
                   <Menu className="w-5 h-5" />
@@ -174,13 +175,13 @@ export default function AdminLayout({
 
                 <div className="min-w-0">
                   <div className="flex items-center gap-2.5">
-                    <h1 className="text-base sm:text-xl font-extrabold text-slate-900 tracking-tight truncate">
+                    <h1 className="text-base sm:text-xl font-extrabold text-neutral-900 tracking-tight truncate">
                       {title}
                     </h1>
                     {badge}
                   </div>
                   {subtitle && (
-                    <p className="hidden sm:block text-xs text-slate-500 truncate">
+                    <p className="hidden sm:block text-xs text-neutral-500 truncate">
                       {subtitle}
                     </p>
                   )}
@@ -201,16 +202,15 @@ export default function AdminLayout({
       </div>
 
       {/* Mobile Bottom Quick Nav */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 grid grid-cols-4 h-16">
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-neutral-200 grid grid-cols-4 h-16">
         {NAV_ITEMS.map(({ id, href, shortLabel, icon: Icon }) => {
           const isActive = active === id;
           return (
             <Link
               key={id}
               href={href}
-              className={`flex flex-col items-center justify-center gap-1 text-[11px] font-bold transition-colors ${
-                isActive ? "text-blue-600" : "text-slate-500 hover:text-slate-900"
-              }`}
+              className={`flex flex-col items-center justify-center gap-1 text-[11px] font-bold transition-colors ${isActive ? "text-brand-600" : "text-neutral-500 hover:text-neutral-900"
+                }`}
             >
               <Icon className="w-4 h-4" />
               <span>{shortLabel}</span>
@@ -227,9 +227,8 @@ export default function AdminLayout({
         />
       )}
       <aside
-        className={`fixed inset-y-0 left-0 w-72 bg-slate-900 border-r border-slate-800 z-50 transform transition-transform duration-300 ease-in-out lg:hidden ${
-          mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
-        }`}
+        className={`fixed inset-y-0 left-0 w-72 bg-[#1e1e1e] border-r border-neutral-800 z-50 transform transition-transform duration-300 ease-in-out lg:hidden ${mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
+          }`}
       >
         <SidebarContent
           active={active}

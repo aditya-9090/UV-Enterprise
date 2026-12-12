@@ -4,7 +4,7 @@ export default function Document() {
   return (
     <Html lang="en">
       <Head />
-      <body className="antialiased selection:bg-blue-600 selection:text-white">
+      <body className="antialiased selection:bg-brand-500 selection:text-white">
         <Main />
         <NextScript />
       </body>

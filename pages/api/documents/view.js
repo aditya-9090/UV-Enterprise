@@ -32,37 +32,67 @@ export default async function handler(req, res) {
   try {
     let upstream = await fetch(url);
 
-    // If Cloudinary CDN blocks PDF delivery (401/403), fall back to signed API download URL
-    if (!upstream.ok && (upstream.status === 401 || upstream.status === 403)) {
+    // If Cloudinary CDN blocks or misses the path (401/403/404), fall back to signed API download URLs
+    if (!upstream.ok && [401, 403, 404].includes(upstream.status)) {
       const publicPath = getPublicIdFromUrl(url);
       if (publicPath) {
-        const isRaw = parsed.pathname.includes("/raw/upload/");
+        const isRawUrl = parsed.pathname.includes("/raw/upload/");
         const lastDot = publicPath.lastIndexOf(".");
-        const publicId = !isRaw && lastDot !== -1 ? publicPath.substring(0, lastDot) : publicPath;
-        const format = !isRaw && lastDot !== -1 ? publicPath.substring(lastDot + 1) : "";
+        const idWithoutExt = lastDot !== -1 ? publicPath.substring(0, lastDot) : publicPath;
+        const ext = lastDot !== -1 ? publicPath.substring(lastDot + 1) : "";
 
-        const signedDownloadUrl = cloudinary.utils.private_download_url(publicId, format, {
-          resource_type: isRaw ? "raw" : "image",
-          type: "upload",
-        });
+        const attempts = isRawUrl
+          ? [
+              { publicId: publicPath, format: "", resource_type: "raw" },
+              { publicId: idWithoutExt, format: ext, resource_type: "image" },
+            ]
+          : [
+              { publicId: idWithoutExt, format: ext, resource_type: "image" },
+              { publicId: publicPath, format: "", resource_type: "raw" },
+            ];
 
-        upstream = await fetch(signedDownloadUrl);
+        for (const attempt of attempts) {
+          const signedDownloadUrl = cloudinary.utils.private_download_url(
+            attempt.publicId,
+            attempt.format,
+            { resource_type: attempt.resource_type, type: "upload" }
+          );
+          const signedRes = await fetch(signedDownloadUrl);
+          if (signedRes.ok) {
+            upstream = signedRes;
+            break;
+          }
+        }
       }
     }
 
     if (!upstream.ok) {
-      return res.status(upstream.status).json({
-        success: false,
-        error: `Failed to retrieve document (status ${upstream.status}).`,
-      });
+      return res.status(upstream.status).send(`<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Document Unavailable — BRM Power</title></head>
+<body style="font-family:system-ui,sans-serif;background:#fafafa;color:#262626;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:24px;">
+  <div style="max-width:440px;background:#fff;border:1px solid #e5e5e5;border-radius:16px;padding:28px;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,0.05);">
+    <h1 style="font-size:18px;margin:0 0 8px;">Document Not Available</h1>
+    <p style="font-size:13px;color:#525252;line-height:1.5;margin:0 0 18px;">
+      This file is no longer present in cloud storage (HTTP ${upstream.status}). Please re-upload it from <strong>Admin &rarr; Site Settings</strong>.
+    </p>
+    <a href="/" style="display:inline-block;padding:10px 20px;border-radius:9999px;background:#ff7010;color:#fff;text-decoration:none;font-size:13px;font-weight:700;">Back to Home</a>
+  </div>
+</body>
+</html>`);
     }
 
     const buffer = Buffer.from(await upstream.arrayBuffer());
-    const rawName = typeof name === "string" && name.trim() ? name.trim() : "document.pdf";
+    const contentType = upstream.headers.get("content-type") || "application/pdf";
+    const isPdf = contentType.toLowerCase().includes("pdf");
+    const rawName = typeof name === "string" && name.trim() ? name.trim() : (isPdf ? "document.pdf" : "file");
     const safeName = rawName.replace(/[^a-zA-Z0-9._ -]/g, "_");
-    const finalName = safeName.toLowerCase().endsWith(".pdf") ? safeName : `${safeName}.pdf`;
+    const hasExtension = /\.[a-z0-9]{2,5}$/i.test(safeName);
+    const finalName = isPdf && !safeName.toLowerCase().endsWith(".pdf") && !hasExtension
+      ? `${safeName}.pdf`
+      : safeName;
 
-    res.setHeader("Content-Type", upstream.headers.get("content-type") || "application/pdf");
+    res.setHeader("Content-Type", contentType);
     res.setHeader("Content-Disposition", `inline; filename="${finalName}"`);
     res.setHeader("Cache-Control", "private, max-age=300");
     return res.status(200).send(buffer);

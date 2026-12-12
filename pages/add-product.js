@@ -16,7 +16,7 @@ export default function AddProduct() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [products, setProducts] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  
+
   const [formData, setFormData] = useState({
     name: "",
     tagline: "",
@@ -28,7 +28,7 @@ export default function AddProduct() {
     pdf2Label: "Specification Drawing",
     showOnHome: true,
   });
-  
+
   const [files, setFiles] = useState({
     image: null,
     pdf1: null,
@@ -520,7 +520,7 @@ export default function AddProduct() {
   if (!isAuthenticated) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center bg-white">
-        <div className="w-10 h-10 rounded-full border-4 border-blue-600 border-t-transparent animate-spin" />
+        <div className="w-10 h-10 rounded-full border-4 border-brand-500 border-t-transparent animate-spin" />
       </div>
     );
   }
@@ -528,7 +528,7 @@ export default function AddProduct() {
   return (
     <>
       <Head>
-        <title>Admin Catalog Manager | UV Enterprise</title>
+        <title>Admin Catalog Manager | BRM Power</title>
         <meta name="description" content="Manage product inventory and documentation." />
       </Head>
 
@@ -537,7 +537,7 @@ export default function AddProduct() {
         title="Catalog Manager"
         subtitle="Manage active public directory product listings and attachments"
         badge={
-          <span className="hidden sm:inline-flex px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+          <span className="hidden sm:inline-flex px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-brand-50 text-brand-700 border border-brand-200">
             {products.length} Total
           </span>
         }
@@ -547,7 +547,7 @@ export default function AddProduct() {
           <button
             type="button"
             onClick={handleAddClick}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-xs transition-all cursor-pointer text-xs"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold shadow-xs transition-all cursor-pointer text-xs"
           >
             <Plus className="w-4 h-4" />
             <span>Add Product</span>
@@ -581,11 +581,10 @@ export default function AddProduct() {
                   key={tab.id}
                   type="button"
                   onClick={() => setStatusFilter(tab.id)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                    statusFilter === tab.id
-                      ? "bg-slate-900 text-white shadow-xs"
-                      : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
-                  }`}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${statusFilter === tab.id
+                    ? "bg-[#1e1e1e] text-white shadow-xs"
+                    : "bg-white text-neutral-600 hover:bg-neutral-100 border border-neutral-200"
+                    }`}
                 >
                   {tab.label}
                 </button>
@@ -593,7 +592,7 @@ export default function AddProduct() {
             </div>
 
             <div className="w-full lg:w-72 relative">
-              <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-slate-400">
+              <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-neutral-400">
                 <Search className="w-4 h-4" />
               </span>
               <input
@@ -601,7 +600,7 @@ export default function AddProduct() {
                 placeholder="Search catalog directory..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-10 py-2 bg-white border border-slate-200 hover:border-slate-300 focus:border-blue-600 focus:ring-1 focus:ring-blue-600 rounded-xl text-slate-800 text-xs shadow-xs transition-all focus:outline-none"
+                className="w-full pl-9 pr-10 py-2 bg-white border border-neutral-200 hover:border-neutral-300 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl text-neutral-800 text-xs shadow-xs transition-all focus:outline-none"
               />
               {searchQuery && (
                 <button
@@ -712,8 +711,8 @@ export default function AddProduct() {
 
                 {/* Image Upload */}
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor="imageFile" className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-                    <Upload className="w-3.5 h-3.5 text-blue-600" />
+                  <label htmlFor="imageFile" className="text-xs font-bold text-neutral-500 uppercase tracking-wider flex items-center gap-1">
+                    <Upload className="w-3.5 h-3.5 text-brand-500" />
                     <span>Product Image</span>
                   </label>
                   <input
@@ -722,13 +721,13 @@ export default function AddProduct() {
                     accept="image/*"
                     required={!editingProduct}
                     onChange={handleImageChange}
-                    className="form-input py-2 file:mr-4 file:py-1 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                    className="form-input py-2 file:mr-4 file:py-1 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100"
                   />
                   {formData.imageName && (
-                    <span className="text-xs text-slate-500 truncate max-w-xs block mt-1">File: {formData.imageName}</span>
+                    <span className="text-xs text-neutral-500 truncate max-w-xs block mt-1">File: {formData.imageName}</span>
                   )}
                   {imagePreview && (
-                    <div className="mt-2 w-full h-40 bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-center overflow-hidden">
+                    <div className="mt-2 w-full h-40 bg-neutral-50 border border-neutral-200 rounded-xl p-3 flex items-center justify-center overflow-hidden">
                       <img
                         src={imagePreview}
                         alt={formData.imageName || "Selected product preview"}
@@ -762,8 +761,8 @@ export default function AddProduct() {
 
                     return (
                       <div key={key} className="flex flex-col gap-2">
-                        <label htmlFor={inputId} className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-                          <Upload className="w-3.5 h-3.5 text-blue-600" />
+                        <label htmlFor={inputId} className="text-xs font-bold text-neutral-500 uppercase tracking-wider flex items-center gap-1">
+                          <Upload className="w-3.5 h-3.5 text-brand-500" />
                           <span>{label}</span>
                         </label>
                         <input
@@ -781,20 +780,19 @@ export default function AddProduct() {
                           accept=".pdf,application/pdf"
                           required={!editingProduct}
                           onChange={(e) => handlePdfChange(key, e)}
-                          className="form-input py-2 file:mr-4 file:py-1 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                          className="form-input py-2 file:mr-4 file:py-1 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100"
                         />
                         {fileName && (
-                          <div className={`mt-1 flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs ${
-                            isOversize
-                              ? "bg-red-50 border-red-200 text-red-700"
-                              : "bg-slate-50 border-slate-200 text-slate-700"
-                          }`}>
+                          <div className={`mt-1 flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs ${isOversize
+                            ? "bg-red-50 border-red-200 text-red-700"
+                            : "bg-neutral-50 border-neutral-200 text-neutral-700"
+                            }`}>
                             <div className="flex items-center gap-2 min-w-0">
-                              <FileText className={`w-4 h-4 shrink-0 ${isOversize ? "text-red-600" : "text-blue-600"}`} />
+                              <FileText className={`w-4 h-4 shrink-0 ${isOversize ? "text-red-600" : "text-brand-500"}`} />
                               <div className="min-w-0">
                                 <p className="font-semibold truncate">{fileName}</p>
                                 {selectedFile && (
-                                  <p className={`text-[11px] ${isOversize ? "text-red-600 font-semibold" : "text-slate-500"}`}>
+                                  <p className={`text-[11px] ${isOversize ? "text-red-600 font-semibold" : "text-neutral-500"}`}>
                                     {formatFileSize(selectedFile.size)}
                                     {isOversize ? " — exceeds 10 MB limit" : ""}
                                   </p>
@@ -807,7 +805,7 @@ export default function AddProduct() {
                                   href={fileUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-slate-200 hover:border-blue-600 text-blue-600 font-semibold transition-colors"
+                                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-neutral-200 hover:border-brand-500 text-brand-600 font-semibold transition-colors"
                                   title="Open PDF in new tab"
                                 >
                                   <span>Open</span>
@@ -863,22 +861,22 @@ export default function AddProduct() {
                     onChange={(e) =>
                       setFormData((prev) => ({ ...prev, showOnHome: e.target.checked }))
                     }
-                    className="w-4 h-4 accent-blue-600 rounded cursor-pointer shrink-0"
+                    className="w-4 h-4 accent-brand-500 rounded cursor-pointer shrink-0"
                   />
                 </label>
 
-                <div className="flex items-center justify-end gap-3 mt-4 pt-4 border-t border-slate-100">
+                <div className="flex items-center justify-end gap-3 mt-4 pt-4 border-t border-neutral-100">
                   <button
                     type="button"
                     onClick={() => setIsModalOpen(false)}
-                    className="px-5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 font-bold transition-all text-sm cursor-pointer"
+                    className="px-5 py-2.5 rounded-xl border border-neutral-200 hover:bg-neutral-50 text-neutral-600 font-bold transition-all text-sm cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="inline-flex items-center justify-center gap-2 py-2.5 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-sm disabled:opacity-50 disabled:pointer-events-none transition-all cursor-pointer text-sm"
+                    className="inline-flex items-center justify-center gap-2 py-2.5 px-6 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold shadow-sm disabled:opacity-50 disabled:pointer-events-none transition-all cursor-pointer text-sm"
                   >
                     {isSubmitting ? (
                       <>

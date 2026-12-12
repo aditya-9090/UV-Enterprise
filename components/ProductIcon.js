@@ -1,4 +1,4 @@
-export default function ProductIcon({ type, className = "w-full h-32 text-blue-600 opacity-85 stroke-current fill-none mx-auto" }) {
+export default function ProductIcon({ type, className = "w-full h-32 text-brand-500 opacity-85 stroke-current fill-none mx-auto" }) {
   switch (type) {
     case "contactor":
       return (

@@ -1,17 +1,42 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary-50: #eff6ff;
-  --color-primary-100: #dbeafe;
-  --color-primary-200: #bfdbfe;
-  --color-primary-300: #93c5fd;
-  --color-primary-400: #60a5fa;
-  --color-primary-500: #3b82f6;
-  --color-primary-600: #2563eb;
-  --color-primary-700: #1d4ed8;
-  --color-primary-800: #1e40af;
-  --color-primary-900: #1e3a8a;
-  
+  /* BRM Power Logo Orange (#FF7010) */
+  --color-brand-50: #fff5ed;
+  --color-brand-100: #ffe8d6;
+  --color-brand-200: #ffceac;
+  --color-brand-300: #ffac78;
+  --color-brand-400: #ff863d;
+  --color-brand-500: #ff7010;
+  --color-brand-600: #e85d04;
+  --color-brand-700: #c24605;
+  --color-brand-800: #9a370c;
+  --color-brand-900: #7c2f0e;
+
+  /* BRM Power Logo Green (#88B030) */
+  --color-leaf-50: #f4f9ea;
+  --color-leaf-100: #e7f2d0;
+  --color-leaf-200: #cfe6a6;
+  --color-leaf-300: #afd371;
+  --color-leaf-400: #95c247;
+  --color-leaf-500: #88b030;
+  --color-leaf-600: #6f9222;
+  --color-leaf-700: #54701c;
+  --color-leaf-800: #44591b;
+  --color-leaf-900: #3a4c1b;
+
+  /* Primary scale mapped to BRM Power Orange */
+  --color-primary-50: #fff5ed;
+  --color-primary-100: #ffe8d6;
+  --color-primary-200: #ffceac;
+  --color-primary-300: #ffac78;
+  --color-primary-400: #ff863d;
+  --color-primary-500: #ff7010;
+  --color-primary-600: #e85d04;
+  --color-primary-700: #c24605;
+  --color-primary-800: #9a370c;
+  --color-primary-900: #7c2f0e;
+
   --color-brand-bg: var(--background);
   --color-brand-text: var(--foreground);
   --color-brand-card: var(--card-bg);
@@ -21,15 +46,42 @@
   --color-brand-muted: var(--text-muted);
   --color-brand-invert: var(--text-inverse);
   --color-brand-section: var(--section-alt-bg);
-  
+
   --animate-pulse-slow: pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   --animate-spin-slow: spin 12s linear infinite;
   --animate-float: float 6s ease-in-out infinite;
 }
 
 @keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes brm-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.brm-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: brm-marquee 30s linear infinite;
+}
+
+.brm-marquee-wrapper:hover .brm-marquee-track {
+  animation-play-state: paused;
 }
 
 /* =====================
@@ -38,35 +90,63 @@
 :root {
   /* Backgrounds */
   --background: #ffffff;
-  --background-secondary: #f8fafc;
-  --foreground: #0f172a;        /* Navy */
-  
+  --background-secondary: #fafafa;
+  --foreground: #262626;
+  /* BRM Charcoal (#404040 / Neutral-800) */
+
   /* Cards */
   --card-bg: #ffffff;
   --card-hover-bg: #ffffff;
-  --card-border: #cbd5e1;       /* Slate-300 */
-  --card-border-active: #94a3b8; /* Slate-400 */
-  
+  --card-border: #e5e5e5;
+  --card-border-active: #d4d4d4;
+
   /* Section alternation */
-  --section-alt-bg: #f1f5f9;    /* Light Gray Section Background */
-  
+  --section-alt-bg: #f7f7f5;
+  /* Subtle Warm Gray Section Background */
+
   /* Text */
-  --text-muted: #64748b;        /* Slate-500 */
-  --text-secondary: #334155;    /* Slate-700 */
+  --text-muted: #525252;
+  --text-secondary: #404040;
+  /* Exact logo charcoal */
   --text-inverse: #ffffff;
-  
+
   /* Nav */
-  --nav-bg: rgba(255, 255, 255, 0.95);
-  --nav-border: #e2e8f0;
+  --nav-bg: rgba(255, 255, 255, 0.96);
+  --nav-border: #e5e5e5;
 }
 
 /* =====================
    SCROLLBAR
    ===================== */
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: var(--background-secondary); }
-::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--background-secondary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d4d4d4;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a3a3a3;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--background-secondary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
 
 /* =====================
    BASE BODY
@@ -127,14 +207,14 @@ body {
    TEXT GRADIENTS
    ===================== */
 .text-gradient {
-  background: linear-gradient(135deg, #2563eb 0%, #1e3a8a 100%);
+  background: linear-gradient(135deg, #ff7010 0%, #88b030 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
 .text-gradient-light {
-  background: linear-gradient(135deg, #60a5fa 0%, #93c5fd 100%);
+  background: linear-gradient(135deg, #ff863d 0%, #afd371 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -149,9 +229,9 @@ body {
   gap: 0.5rem;
   padding: 0.375rem 1rem;
   border-radius: 9999px;
-  background: var(--color-primary-100);
-  border: 1px solid var(--color-primary-200);
-  color: var(--color-primary-800);
+  background: var(--color-brand-50);
+  border: 1px solid var(--color-brand-200);
+  color: var(--color-brand-700);
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -163,16 +243,17 @@ body {
    ===================== */
 .stat-box {
   background: white;
-  border: 1px solid #cbd5e1;
+  border: 1px solid #e5e5e5;
   border-radius: 1rem;
   padding: 1.5rem 1rem;
   text-align: center;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
   transition: border-color 0.2s, box-shadow 0.2s;
 }
+
 .stat-box:hover {
-  border-color: #94a3b8;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+  border-color: #ffac78;
+  box-shadow: 0 6px 16px rgba(255, 112, 16, 0.08);
 }
 
 /* =====================
@@ -181,16 +262,20 @@ body {
 .form-input {
   width: 100%;
   background: #ffffff;
-  border: 1.5px solid #cbd5e1;
+  border: 1.5px solid #d4d4d4;
   border-radius: 0.75rem;
   padding: 0.75rem 1rem;
-  color: #0f172a;
+  color: #262626;
   font-size: 0.875rem;
   outline: none;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
-.form-input::placeholder { color: #94a3b8; }
+
+.form-input::placeholder {
+  color: #a3a3a3;
+}
+
 .form-input:focus {
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  border-color: #ff7010;
+  box-shadow: 0 0 0 3px rgba(255, 112, 16, 0.16);
 }

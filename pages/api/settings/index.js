@@ -3,7 +3,12 @@ import SiteSettings from "@/models/SiteSettings";
 import { uploadOnCloudinary, deleteFromCloudinary } from "@/lib/cloudinary";
 import { runMiddleware } from "@/lib/middleware";
 import { uploadBrochureField } from "@/lib/multer";
-import { DEFAULT_SITE_SETTINGS, mergeSiteSettings } from "@/lib/defaultSiteSettings";
+import {
+  DEFAULT_SITE_SETTINGS,
+  mergeSiteSettings,
+  toGoogleMapsEmbedUrl,
+  isBareCoordsMapsEmbedUrl,
+} from "@/lib/defaultSiteSettings";
 
 export const config = {
   api: {
@@ -11,7 +16,7 @@ export const config = {
   },
 };
 
-const JSON_ARRAY_FIELDS = ["partnerLogos", "testimonials", "aboutStory", "leadership", "homeStats", "tickerItems"];
+const JSON_ARRAY_FIELDS = ["partnerLogos", "testimonials", "aboutStory", "leadership", "homeStats", "homeSlides", "tickerItems"];
 const STRING_FIELDS = [
   "callPhone",
   "whatsappNumber",
@@ -42,6 +47,25 @@ function parseArrayField(value) {
   return undefined;
 }
 
+async function resolveShortMapsEmbedUrl(embedInput, address) {
+  const raw = String(embedInput || "").trim();
+  if (!raw) return "";
+  if (/^https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|g\.page)\//i.test(raw)) {
+    try {
+      const resolved = await fetch(raw, {
+        redirect: "follow",
+        signal: AbortSignal.timeout(4000),
+      });
+      if (resolved?.url && resolved.url !== raw) {
+        return toGoogleMapsEmbedUrl(resolved.url, address);
+      }
+    } catch {
+      // Fall back below if short link lookup fails
+    }
+  }
+  return toGoogleMapsEmbedUrl(raw, address);
+}
+
 export default async function handler(req, res) {
   const { method } = req;
   const conn = await dbConnect();
@@ -56,7 +80,15 @@ export default async function handler(req, res) {
         if (!doc) {
           return res.status(200).json({ success: true, data: DEFAULT_SITE_SETTINGS });
         }
-        return res.status(200).json({ success: true, data: mergeSiteSettings(doc) });
+        const merged = mergeSiteSettings(doc);
+        const preferredMapSource =
+          merged.googleMapsEmbedUrl && !isBareCoordsMapsEmbedUrl(merged.googleMapsEmbedUrl)
+            ? merged.googleMapsEmbedUrl
+            : merged.googleMapsUrl || merged.googleMapsEmbedUrl;
+        if (preferredMapSource) {
+          merged.googleMapsEmbedUrl = await resolveShortMapsEmbedUrl(preferredMapSource, merged.address);
+        }
+        return res.status(200).json({ success: true, data: merged });
       } catch (error) {
         console.warn("Failed to load site settings, using defaults:", error.message);
         return res.status(200).json({ success: true, fallback: true, data: DEFAULT_SITE_SETTINGS });
@@ -101,7 +133,9 @@ export default async function handler(req, res) {
         }
 
         const brochureFile = req.files?.brochure?.[0];
+        const profileFile = req.files?.profile?.[0];
         const removeBrochure = body.removeBrochure === true || body.removeBrochure === "true";
+        const removeProfile = body.removeProfile === true || body.removeProfile === "true";
 
         if (!conn) {
           return res.status(200).json({
@@ -119,13 +153,44 @@ export default async function handler(req, res) {
           }
           const uploadedUrl = await uploadOnCloudinary(brochureFile.path, "site/brochure");
           updateData.brochureUrl = uploadedUrl;
-          updateData.brochureName = brochureFile.originalname || "UV_Enterprise_Brochure.pdf";
+          updateData.brochureName = brochureFile.originalname || "BRM_Power_Brochure.pdf";
         } else if (removeBrochure) {
           if (existing?.brochureUrl) {
             await deleteFromCloudinary(existing.brochureUrl, "auto");
           }
           updateData.brochureUrl = "";
           updateData.brochureName = "";
+        }
+
+        if (profileFile) {
+          if (existing?.profileUrl) {
+            await deleteFromCloudinary(existing.profileUrl, "auto");
+          }
+          const uploadedProfileUrl = await uploadOnCloudinary(profileFile.path, "site/profile");
+          updateData.profileUrl = uploadedProfileUrl;
+          updateData.profileName = profileFile.originalname || "BRM_Power_Profile.pdf";
+        } else if (removeProfile) {
+          if (existing?.profileUrl) {
+            await deleteFromCloudinary(existing.profileUrl, "auto");
+          }
+          updateData.profileUrl = "";
+          updateData.profileName = "";
+        }
+
+        if (Array.isArray(updateData.homeSlides) && Array.isArray(existing?.homeSlides)) {
+          const nextUrls = new Set(updateData.homeSlides.map((s) => s?.url).filter(Boolean));
+          for (const prevSlide of existing.homeSlides) {
+            if (prevSlide?.url && !nextUrls.has(prevSlide.url)) {
+              await deleteFromCloudinary(prevSlide.url, "image");
+            }
+          }
+        }
+
+        if (updateData.googleMapsEmbedUrl) {
+          updateData.googleMapsEmbedUrl = await resolveShortMapsEmbedUrl(
+            updateData.googleMapsEmbedUrl,
+            updateData.address || existing?.address
+          );
         }
 
         const saved = await SiteSettings.findOneAndUpdate(

@@ -10,7 +10,7 @@ export default function TechTicker() {
       : DEFAULT_SITE_SETTINGS.tickerItems;
 
   return (
-    <div className="w-full bg-blue-600 py-3.5 overflow-hidden whitespace-nowrap relative z-20 shadow-[inset_0_-2px_10px_rgba(0,0,0,0.06),inset_0_2px_10px_rgba(0,0,0,0.06)] border-y border-blue-700 select-none">
+    <div className="w-full bg-gradient-to-r from-brand-500 via-brand-600 to-leaf-500 py-3.5 overflow-hidden whitespace-nowrap relative z-20 shadow-[inset_0_-2px_10px_rgba(0,0,0,0.08),inset_0_2px_10px_rgba(0,0,0,0.08)] border-y border-brand-600 select-none">
       <motion.div
         animate={{ x: ["0%", "-50%"] }}
         transition={{
@@ -25,7 +25,7 @@ export default function TechTicker() {
             {capabilities.map((item, idx) => (
               <span key={idx} className="inline-flex gap-12 items-center">
                 <span>{item}</span>
-                <span className="text-blue-300 font-normal opacity-70">•</span>
+                <span className="text-leaf-100 font-normal opacity-80">•</span>
               </span>
             ))}
           </span>

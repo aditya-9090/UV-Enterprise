@@ -25,10 +25,10 @@ export default function App({ Component, pageProps }) {
 
   return (
     <SiteSettingsProvider>
-      <div className={`${geistSans.variable} ${geistMono.variable} font-sans min-h-screen flex flex-col bg-white text-slate-900`}>
+      <div className={`${geistSans.variable} ${geistMono.variable} font-sans min-h-screen flex flex-col bg-white text-neutral-900`}>
         <Head>
           <meta name="viewport" content="width=device-width, initial-scale=1" />
-          <link rel="icon" href="/favicon.ico" />
+          <link rel="icon" href="/brm-power-logo.jpg" />
         </Head>
 
         {isAdminRoute ? (

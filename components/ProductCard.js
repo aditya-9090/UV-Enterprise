@@ -7,15 +7,15 @@ import ProductIcon from "./ProductIcon";
 import { getDocumentViewerUrl } from "@/lib/productsClient";
 import { useSiteSettings } from "@/lib/siteSettingsContext";
 
-export default function ProductCard({ 
-  product, 
-  index = 0, 
-  isAdmin = false, 
-  onEdit = null, 
-  onDelete = null, 
+export default function ProductCard({
+  product,
+  index = 0,
+  isAdmin = false,
+  onEdit = null,
+  onDelete = null,
   onToggleActive = null,
   onToggleHome = null,
-  isDeleting = false 
+  isDeleting = false
 }) {
   const { settings } = useSiteSettings();
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
@@ -93,8 +93,8 @@ export default function ProductCard({
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.5, delay: (index % 4) * 0.1, ease: "easeOut" }}
-        className={`glass-card rounded-2xl p-6 flex flex-col justify-between relative overflow-hidden bg-white border shadow-sm ${
-          product.isActive === false ? "opacity-60 border-dashed border-slate-300" : "border-slate-200"
+        className={`glass-card rounded-2xl p-5 flex flex-col justify-between relative overflow-hidden bg-white border shadow-sm ${
+          product.isActive === false ? "opacity-60 border-dashed border-neutral-300" : "border-neutral-200"
         }`}
       >
         <div>
@@ -103,11 +103,10 @@ export default function ProductCard({
               <button
                 type="button"
                 onClick={() => onToggleHome && onToggleHome(product)}
-                className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border transition-colors cursor-pointer ${
-                  product.showOnHome !== false
-                    ? "bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100"
-                    : "bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200"
-                }`}
+                className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border transition-colors cursor-pointer ${product.showOnHome !== false
+                  ? "bg-brand-50 text-brand-700 border-brand-200 hover:bg-brand-100"
+                  : "bg-neutral-100 text-neutral-500 border-neutral-200 hover:bg-neutral-200"
+                  }`}
                 title="Click to toggle whether this product appears on the Home Page"
               >
                 {product.showOnHome !== false ? "★ Home" : "☆ Hidden"}
@@ -115,11 +114,10 @@ export default function ProductCard({
               <button
                 type="button"
                 onClick={() => onToggleActive && onToggleActive(product)}
-                className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border transition-colors cursor-pointer ${
-                  product.isActive !== false
-                    ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
-                    : "bg-slate-200 text-slate-600 border-slate-300 hover:bg-slate-300"
-                }`}
+                className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border transition-colors cursor-pointer ${product.isActive !== false
+                  ? "bg-leaf-50 text-leaf-700 border-leaf-200 hover:bg-leaf-100"
+                  : "bg-neutral-200 text-neutral-600 border-neutral-300 hover:bg-neutral-300"
+                  }`}
                 title="Click to toggle Active / Inactive"
               >
                 {product.isActive !== false ? "● Active" : "○ Inactive"}
@@ -130,9 +128,9 @@ export default function ProductCard({
           {/* Schematic Image Container */}
           <div
             onClick={() => !isAdmin && setIsDetailsOpen(true)}
-            className={`w-full h-40 bg-slate-50 border border-slate-200 rounded-xl p-4 mb-6 flex items-center justify-center overflow-hidden shrink-0 relative ${
-              !isAdmin ? "cursor-pointer" : ""
-            }`}
+            className={`group w-full h-56 sm:h-64 border border-neutral-200 rounded-xl mb-5 flex items-center justify-center overflow-hidden shrink-0 relative ${
+              productImage ? "bg-white p-1.5" : "bg-neutral-50 p-4"
+            } ${!isAdmin ? "cursor-pointer" : ""}`}
           >
             <motion.div
               animate={productImage ? {} : { y: [0, -5, 0] }}
@@ -147,12 +145,12 @@ export default function ProductCard({
                 <img
                   src={productImage}
                   alt={product.name}
-                  className="w-full h-full object-contain mx-auto rounded-lg"
+                  className="w-full h-full object-contain mx-auto rounded-lg group-hover:scale-[1.03] transition-transform duration-300"
                 />
               ) : (
                 <ProductIcon 
                   type={product.iconType} 
-                  className={isAdmin ? "w-12 h-12 text-blue-600 stroke-current fill-none mx-auto" : "w-full h-32 text-blue-600 opacity-85 stroke-current fill-none mx-auto"} 
+                  className={isAdmin ? "w-14 h-14 text-brand-500 stroke-current fill-none mx-auto" : "w-full h-36 text-brand-500 opacity-85 stroke-current fill-none mx-auto"} 
                 />
               )}
             </motion.div>
@@ -160,15 +158,15 @@ export default function ProductCard({
 
           {/* Details */}
           <div className="mb-4">
-            <h3 className="text-lg font-bold text-slate-900 mb-1 leading-tight">
+            <h3 className="text-lg font-bold text-neutral-900 mb-1 leading-tight">
               {product.name}
             </h3>
             {product.tagline && (
-              <span className="text-xs text-blue-600 uppercase font-bold tracking-wider block font-sans mb-1.5">
+              <span className="text-xs text-leaf-600 uppercase font-bold tracking-wider block font-sans mb-1.5">
                 {product.tagline}
               </span>
             )}
-            <p className="text-xs text-slate-500 line-clamp-3 leading-relaxed">
+            <p className="text-xs text-neutral-500 line-clamp-3 leading-relaxed">
               {product.description}
             </p>
           </div>
@@ -185,20 +183,20 @@ export default function ProductCard({
                   target={!pdf.isBase64 ? "_blank" : undefined}
                   download={pdf.isBase64 ? pdf.downloadName : undefined}
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-700 hover:text-blue-600 transition-colors bg-slate-50 py-2 px-3 rounded-xl border border-slate-200"
+                  className="flex items-center justify-between gap-2 text-xs font-semibold text-neutral-700 hover:text-brand-600 transition-colors bg-neutral-50 py-2 px-3 rounded-xl border border-neutral-200"
                 >
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <FileText className="w-4 h-4 text-blue-600 shrink-0" />
+                    <FileText className="w-4 h-4 text-brand-500 shrink-0" />
                     <span className="truncate">{pdf.text}</span>
                   </div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-500 shrink-0">
+                  <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-white border border-neutral-200 text-neutral-500 shrink-0">
                     PDF
                   </span>
                 </a>
               ) : (
                 <span
                   key={idx}
-                  className="text-xs text-slate-400 font-sans italic bg-slate-50 py-2 px-3 rounded-xl border border-slate-200 block text-center"
+                  className="text-xs text-neutral-400 font-sans italic bg-neutral-50 py-2 px-3 rounded-xl border border-neutral-200 block text-center"
                 >
                   {pdf.emptyLabel}
                 </span>
@@ -208,11 +206,11 @@ export default function ProductCard({
 
           {/* Action Panel */}
           {isAdmin ? (
-            <div className="flex gap-2 mt-4 pt-4 border-t border-slate-100">
+            <div className="flex gap-2 mt-4 pt-4 border-t border-neutral-100">
               <button
                 type="button"
                 onClick={() => onEdit && onEdit(product)}
-                className="flex-1 inline-flex items-center justify-center gap-1 py-2 px-3 rounded-xl border border-slate-200 hover:border-blue-600 hover:bg-blue-50 text-blue-600 text-xs font-bold transition-all cursor-pointer"
+                className="flex-1 inline-flex items-center justify-center gap-1 py-2 px-3 rounded-xl border border-neutral-200 hover:border-brand-500 hover:bg-brand-50 text-brand-600 text-xs font-bold transition-all cursor-pointer"
               >
                 Edit
               </button>
@@ -230,14 +228,14 @@ export default function ProductCard({
               <button
                 type="button"
                 onClick={() => setIsDetailsOpen(true)}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700 transition-all cursor-pointer"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border border-neutral-200 hover:border-neutral-300 hover:bg-neutral-50 text-xs font-bold text-neutral-700 transition-all cursor-pointer"
               >
-                <Eye className="w-3.5 h-3.5 text-blue-600" />
+                <Eye className="w-3.5 h-3.5 text-brand-500" />
                 <span>View Details</span>
               </button>
               <Link
                 href={`/contact?product=${encodeURIComponent(product.name || "")}`}
-                className="group flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-xs font-bold text-white shadow-xs transition-all"
+                className="group flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-brand-500 hover:bg-brand-600 text-xs font-bold text-white shadow-xs transition-all"
               >
                 <span>Inquire</span>
                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
@@ -257,24 +255,24 @@ export default function ProductCard({
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 flex flex-col"
+              className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl border border-neutral-200 flex flex-col"
             >
               {/* Modal Header */}
-              <div className="flex items-start justify-between gap-4 px-6 py-5 border-b border-slate-100 sticky top-0 bg-white z-10">
+              <div className="flex items-start justify-between gap-4 px-6 py-5 border-b border-neutral-100 sticky top-0 bg-white z-10">
                 <div className="min-w-0">
                   {product.tagline && (
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 block mb-1">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-leaf-600 block mb-1">
                       {product.tagline}
                     </span>
                   )}
-                  <h3 className="text-xl font-extrabold text-slate-900 leading-snug">
+                  <h3 className="text-xl font-extrabold text-neutral-900 leading-snug">
                     {product.name}
                   </h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsDetailsOpen(false)}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
+                  className="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 transition-colors cursor-pointer shrink-0"
                   aria-label="Close details"
                 >
                   <X className="w-5 h-5" />
@@ -283,32 +281,36 @@ export default function ProductCard({
 
               {/* Modal Body */}
               <div className="p-6 flex flex-col gap-6">
-                <div className="w-full h-56 sm:h-64 bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-center justify-center overflow-hidden">
+                <div
+                  className={`w-full h-72 sm:h-80 border border-neutral-200 rounded-xl flex items-center justify-center overflow-hidden ${
+                    productImage ? "bg-white p-2" : "bg-neutral-50 p-4"
+                  }`}
+                >
                   {productImage ? (
                     <img
                       src={productImage}
                       alt={product.name}
-                      className="max-h-full max-w-full object-contain rounded-lg"
+                      className="w-full h-full object-contain rounded-lg"
                     />
                   ) : (
                     <ProductIcon
                       type={product.iconType}
-                      className="w-36 h-36 text-blue-600 opacity-85 stroke-current fill-none"
+                      className="w-40 h-40 text-brand-500 opacity-85 stroke-current fill-none"
                     />
                   )}
                 </div>
 
                 <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2">
                     Full Technical Specifications & Description
                   </h4>
-                  <p className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed">
+                  <p className="text-sm text-neutral-700 whitespace-pre-wrap leading-relaxed">
                     {product.description}
                   </p>
                 </div>
 
                 <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2">
                     Technical Documents
                   </h4>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -320,18 +322,18 @@ export default function ProductCard({
                           target={!pdf.isBase64 ? "_blank" : undefined}
                           download={pdf.isBase64 ? pdf.downloadName : undefined}
                           rel="noopener noreferrer"
-                          className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-700 hover:text-blue-600 hover:border-blue-600 transition-colors bg-slate-50 py-2.5 px-3.5 rounded-xl border border-slate-200"
+                          className="flex items-center justify-between gap-2 text-xs font-semibold text-neutral-700 hover:text-brand-600 hover:border-brand-500 transition-colors bg-neutral-50 py-2.5 px-3.5 rounded-xl border border-neutral-200"
                         >
                           <div className="flex items-center gap-2 min-w-0">
-                            <FileText className="w-4 h-4 text-blue-600 shrink-0" />
+                            <FileText className="w-4 h-4 text-brand-500 shrink-0" />
                             <span className="truncate">{pdf.text}</span>
                           </div>
-                          <ExternalLink className="w-3.5 h-3.5 shrink-0 text-slate-400" />
+                          <ExternalLink className="w-3.5 h-3.5 shrink-0 text-neutral-400" />
                         </a>
                       ) : (
                         <span
                           key={idx}
-                          className="text-xs text-slate-400 italic bg-slate-50 py-2.5 px-3.5 rounded-xl border border-slate-200 text-center"
+                          className="text-xs text-neutral-400 italic bg-neutral-50 py-2.5 px-3.5 rounded-xl border border-neutral-200 text-center"
                         >
                           {pdf.emptyLabel}
                         </span>
@@ -342,18 +344,18 @@ export default function ProductCard({
               </div>
 
               {/* Modal Footer */}
-              <div className="px-6 py-4 border-t border-slate-100 bg-slate-50/60 flex items-center justify-end gap-3">
+              <div className="px-6 py-4 border-t border-neutral-100 bg-neutral-50/60 flex items-center justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => setIsDetailsOpen(false)}
-                  className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition-colors cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl border border-neutral-200 bg-white hover:bg-neutral-50 text-xs font-bold text-neutral-700 transition-colors cursor-pointer"
                 >
                   Close
                 </button>
                 <Link
                   href={`/contact?product=${encodeURIComponent(product.name || "")}`}
                   onClick={() => setIsDetailsOpen(false)}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold shadow-xs transition-colors"
                 >
                   <span>Inquire Item</span>
                   <ArrowRight className="w-3.5 h-3.5" />

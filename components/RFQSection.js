@@ -24,9 +24,9 @@ export default function RFQSection() {
           prev.message.trim()
             ? prev
             : {
-                ...prev,
-                message: `Interested in: ${productParam.trim()}\nQuantity / Specifications: `,
-              }
+              ...prev,
+              message: `Interested in: ${productParam.trim()}\nQuantity / Specifications: `,
+            }
         );
       });
     }
@@ -73,37 +73,37 @@ export default function RFQSection() {
   ];
 
   const qualityPoints = [
-    "Response to specifications within 1 business day",
-    "Custom plastic bobbin mold design studios",
-    "BIS standard lamination and insulation supplies",
-    "Active buffer stock planning for regular OEM clients",
+    "MV Vacuum Contactors up to 15 kV, 1000 A & custom coils",
+    "PCC, MCC, PLC, HT/LT APFC Panels, SPM & AC/DC Drives",
+    "MSEDCL approved Metering Cubicles & breaker spares",
+    "50 kV AC High Pot, Harmonic Analysis & commissioning support",
   ];
 
   return (
     <section className="section-alt w-full py-14 md:py-20 relative z-10">
       <div className="max-w-7xl mx-auto px-4 md:px-6 w-full">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          
+
           {/* Left Column: Guarantees & Technical Details (hidden on mobile, visible on desktop) */}
           <div className="hidden lg:flex lg:col-span-5 flex-col gap-6 animate-fade-in">
             <div className="hero-badge mb-2 inline-flex self-start">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Technical Specifications</span>
+              <span>Enquiries &amp; Vendor Registration</span>
             </div>
-            <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
-              Partner with India&apos;s Precision Component Manufacturers
+            <h2 className="text-3xl md:text-4xl font-extrabold text-neutral-900 tracking-tight leading-tight">
+              Partner with BRM Power Electricals Services
             </h2>
-            <p className="text-slate-600 text-sm leading-relaxed">
-              Submit your technical drawings, dimensions, or custom bobbin designs. Our engineering and manufacturing desk in Chhatrapati Sambhajinagar reviews all requests within 24 hours.
+            <p className="text-neutral-600 text-sm leading-relaxed">
+              Submit your switchgear, panel, or testing requirements. Our engineering &amp; service team in MIDC Waluj responds promptly with technical quotes and support.
             </p>
-            
+
             <div className="flex flex-col gap-3.5 mt-2">
               {qualityPoints.map((point, index) => (
                 <div key={index} className="flex items-start gap-3">
-                  <div className="w-5 h-5 rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center shrink-0 mt-0.5">
-                    <CheckCircle className="w-3.5 h-3.5 text-blue-600" />
+                  <div className="w-5 h-5 rounded-full bg-leaf-50 border border-leaf-200 flex items-center justify-center shrink-0 mt-0.5">
+                    <CheckCircle className="w-3.5 h-3.5 text-leaf-600" />
                   </div>
-                  <span className="text-slate-700 text-xs font-semibold">{point}</span>
+                  <span className="text-neutral-700 text-xs font-semibold">{point}</span>
                 </div>
               ))}
             </div>
@@ -116,10 +116,10 @@ export default function RFQSection() {
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Request Quotation</span>
               </div>
-              <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-                Partner with UV Enterprise
+              <h2 className="text-2xl font-extrabold text-neutral-900 tracking-tight">
+                Partner with BRM Power
               </h2>
-              <p className="text-xs text-slate-600 mt-1.5">
+              <p className="text-xs text-neutral-600 mt-1.5">
                 Get technical pricing estimates within 24 hours.
               </p>
             </div>
@@ -130,13 +130,13 @@ export default function RFQSection() {
               transition={{ duration: 0.6 }}
               className="glass-card rounded-2xl p-5 sm:p-6 md:p-8 bg-white shadow-md"
             >
-              <h3 className="text-lg font-bold text-slate-900 mb-5">Submit Pricing Request</h3>
+              <h3 className="text-lg font-bold text-neutral-900 mb-5">Submit Pricing Request</h3>
 
               <form onSubmit={handleSubmit} className="flex flex-col gap-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {contactFields.map((field) => (
                     <div key={field.id} className="flex flex-col gap-1">
-                      <label htmlFor={field.id} className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-1">
+                      <label htmlFor={field.id} className="text-[10px] font-extrabold text-neutral-400 uppercase tracking-wider mb-1">
                         {field.label}
                       </label>
                       <input
@@ -154,7 +154,7 @@ export default function RFQSection() {
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <label htmlFor="message" className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-1">
+                  <label htmlFor="message" className="text-[10px] font-extrabold text-neutral-400 uppercase tracking-wider mb-1">
                     Specification Details
                   </label>
                   <textarea
@@ -170,7 +170,7 @@ export default function RFQSection() {
                 </div>
 
                 {submitSuccess && (
-                  <div className="flex items-center gap-3 bg-green-50 border border-green-200 text-green-700 px-3.5 py-3 rounded-xl text-xs">
+                  <div className="flex items-center gap-3 bg-leaf-50 border border-leaf-200 text-leaf-700 px-3.5 py-3 rounded-xl text-xs">
                     <CheckCircle className="w-4 h-4 shrink-0" />
                     <span>Quote request logged! Our sales desk will email you detailed estimates within 24 hours.</span>
                   </div>
@@ -186,7 +186,7 @@ export default function RFQSection() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-sm disabled:opacity-50 disabled:pointer-events-none transition-all cursor-pointer text-xs mt-2"
+                  className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold shadow-sm disabled:opacity-50 disabled:pointer-events-none transition-all cursor-pointer text-xs mt-2"
                 >
                   {isSubmitting ? (
                     <>

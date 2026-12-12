@@ -77,7 +77,7 @@ export default function Home() {
         <title>BRM Power Electricals Services | MV &amp; HV Switchgears, Panels &amp; Transformer Spares</title>
         <meta
           name="description"
-          content="BRM Power Electricals Services (MIDC Waluj, Chhatrapati Sambhaji Nagar) — manufacturing, trading & after-sales service of MV Vacuum Contactors up to 15 kV 1000 A, PCC/MCC/APFC panels, MSEDCL metering cubicles & 50 kV testing."
+          content="BRM Power Electricals Services (MIDC Waluj, Chhatrapati Sambhaji Nagar) — manufacturing, trading & after-sales service of MV Vacuum Contactors up to 24 kV 1000 A, PCC/MCC/APFC panels, MSEDCL metering cubicles & 50 kV testing."
         />
       </Head>
 
@@ -161,7 +161,7 @@ export default function Home() {
               className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-500/15 border border-brand-400/35 text-brand-200 text-[11px] sm:text-xs font-bold tracking-wide mb-4 sm:mb-5"
             >
               <ShieldCheck className="w-3.5 h-3.5 text-leaf-400 shrink-0" />
-              <span>MSME: UDYAM-MH-04-0308859 • Quality Work | Reliable Service</span>
+              <span>Quality Work | Reliable Service • 24/7</span>
             </motion.div>
 
             <motion.h1
@@ -180,7 +180,7 @@ export default function Home() {
               transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
               className="text-sm sm:text-base md:text-lg text-neutral-300 max-w-2xl leading-relaxed mb-6"
             >
-              Manufacturing, supply &amp; after-sales service of MV Vacuum Contactors up to 15 kV, 1000 A, PCC/MCC/PLC &amp; APFC Panels, MSEDCL approved Metering Cubicles, and transformer spares.
+              Manufacturing, supply &amp; after-sales service of MV Vacuum Contactors up to 24 kV, 1000 A, PCC/MCC/PLC &amp; APFC Panels, MSEDCL approved Metering Cubicles, and transformer spares.
             </motion.p>
 
             <motion.div
@@ -251,7 +251,7 @@ export default function Home() {
               transition={{ duration: 0.8, delay: 0.55 }}
               className="mt-5 mb-2 flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-[11px] sm:text-xs text-neutral-400 font-medium"
             >
-              <span>MV Contactors up to 15 kV, 1000 A</span>
+              <span>MV Contactors up to 24 kV, 1000 A</span>
               <span className="hidden sm:inline text-neutral-600">•</span>
               <span>PCC, MCC, PLC &amp; APFC Panels</span>
               <span className="hidden sm:inline text-neutral-600">•</span>
@@ -339,7 +339,7 @@ export default function Home() {
               {
                 icon: Wrench,
                 title: "In-House Manufacturing",
-                desc: "MV Vacuum Contactors up to 15 kV 1000 A, Closing/Tripping Coils, PCC/MCC/PLC/APFC Panels, SPM & AC/DC Drives.",
+                desc: "MV Vacuum Contactors up to 24 kV 1000 A, Closing/Tripping Coils, PCC/MCC/PLC/APFC Panels, SPM & AC/DC Drives.",
               },
               {
                 icon: Truck,
@@ -396,7 +396,7 @@ export default function Home() {
                 Reliable MV &amp; HV Switchgear Manufacturing &amp; Services
               </h2>
               <div className="flex flex-wrap gap-2">
-                {["Est. Dec 2025", "MIDC Waluj", "MSME: UDYAM-MH-04-0308859", "GST: 27ABHFB1775D1ZK"].map((tag) => (
+                {["Est. Dec 2025", "MIDC Waluj", "24/7 Support", "GST: 27ABHFB1775D1ZK"].map((tag) => (
                   <span
                     key={tag}
                     className="px-2.5 py-1 rounded-full bg-white border border-neutral-200 text-[11px] font-bold text-neutral-700"

@@ -49,7 +49,7 @@ export default function Products() {
         <title>Switchgear, Panels &amp; Transformer Spares Catalogue | BRM Power Electricals Services</title>
         <meta
           name="description"
-          content="Browse BRM Power Electricals Services' range of MV Vacuum Contactors up to 15 kV 1000 A, Closing & Tripping Coils, Electrical Panels, MSEDCL Metering Cubicles, and Transformer Spares."
+          content="Browse BRM Power Electricals Services' range of MV Vacuum Contactors up to 24 kV 1000 A, Closing & Tripping Coils, Electrical Panels, MSEDCL Metering Cubicles, and Transformer Spares."
         />
       </Head>
 
@@ -70,7 +70,7 @@ export default function Products() {
               MV &amp; HV Switchgear <span className="text-gradient">Portfolio</span>
             </>
           }
-          description="Explore our manufactured MV Vacuum Contactors (up to 15 kV, 1000 A), Closing &amp; Tripping Coils, PCC/MCC/APFC Panels, MSEDCL Metering Cubicles, and transformer spares."
+          description="Explore our manufactured MV Vacuum Contactors (up to 24 kV, 1000 A), Closing &amp; Tripping Coils, PCC/MCC/APFC Panels, MSEDCL Metering Cubicles, and transformer spares."
         />
 
         {/* Search & Filter Header */}

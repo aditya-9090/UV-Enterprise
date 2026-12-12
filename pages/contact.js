@@ -60,7 +60,7 @@ export default function Contact() {
         <title>Contact &amp; Request Custom Quotes | BRM Power Electricals Services</title>
         <meta
           name="description"
-          content="Contact BRM Power Electricals Services in MIDC Waluj, Chhatrapati Sambhaji Nagar for MV Vacuum Contactors up to 15 kV, electrical panels, MSEDCL metering cubicles, and commissioning services."
+          content="Contact BRM Power Electricals Services in MIDC Waluj, Chhatrapati Sambhaji Nagar for MV Vacuum Contactors up to 24 kV, electrical panels, MSEDCL metering cubicles, and commissioning services."
         />
       </Head>
 

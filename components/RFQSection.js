@@ -73,7 +73,7 @@ export default function RFQSection() {
   ];
 
   const qualityPoints = [
-    "MV Vacuum Contactors up to 15 kV, 1000 A & custom coils",
+    "MV Vacuum Contactors up to 24 kV, 1000 A & custom coils",
     "PCC, MCC, PLC, HT/LT APFC Panels, SPM & AC/DC Drives",
     "MSEDCL approved Metering Cubicles & breaker spares",
     "50 kV AC High Pot, Harmonic Analysis & commissioning support",

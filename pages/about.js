@@ -43,7 +43,7 @@ export default function About() {
     {
       category: "Manufacturing",
       items: [
-        "MV Vacuum Contactors (up to 15 kV, 1000 A)",
+        "MV Vacuum Contactors (up to 24 kV, 1000 A)",
         "Closing & Tripping Coils for Vacuum Contactors",
         "Electrical Panels (PCC, MCC, PLC, HT/LT APFC Panels, Servo Controlled Voltage Stabilizers)",
         "Special Purpose Machines (SPM)",
@@ -115,7 +115,7 @@ export default function About() {
         <title>About Us | BRM Power Electricals Services</title>
         <meta
           name="description"
-          content="Learn about BRM Power Electricals Services in MIDC Waluj, Chhatrapati Sambhaji Nagar — MV & HV switchgears up to 15 kV 1000 A, panels, MSEDCL metering cubicles, 50 kV testing, and organization profile."
+          content="Learn about BRM Power Electricals Services in MIDC Waluj, Chhatrapati Sambhaji Nagar — MV & HV switchgears up to 24 kV 1000 A, panels, MSEDCL metering cubicles, 50 kV testing, and organization profile."
         />
       </Head>
 

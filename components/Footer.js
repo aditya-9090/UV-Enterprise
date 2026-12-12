@@ -42,7 +42,7 @@ export default function Footer() {
             </div>
           </Link>
           <p className="text-sm text-neutral-600 leading-relaxed max-w-xs">
-            BRM Power Electricals Services — manufacturer, trader &amp; service provider of MV Vacuum Contactors up to 15 kV, electrical panels, MSEDCL metering cubicles, and transformer spares.
+            BRM Power Electricals Services — manufacturer, trader &amp; service provider of MV Vacuum Contactors up to 24 kV, electrical panels, MSEDCL metering cubicles, and transformer spares.
           </p>
 
           {!isContactPage && (settings.linkedinUrl || settings.twitterUrl) && (
